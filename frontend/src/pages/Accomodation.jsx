@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import BottomNav from '../components/BottomNav'
 import { DEST_DATA, POPULAR_REGIONS } from '../data/destinations'
+import { formatKrwPrice } from '../utils/currency'
 
 /* ── 여행지 메타 ── */
 const DESTINATIONS = [
@@ -399,7 +400,7 @@ function HotelSection({ country, hotels, loading, liked, onLike }) {
                   </div>
                 )}
                 <div className="ac-hotel-price">
-                  <span className="ac-price-amt">{hotel.currency} {hotel.price.toLocaleString()}</span>
+                  <span className="ac-price-amt">{formatKrwPrice(hotel.price, hotel.currency)}</span>
                   <span className="ac-price-unit">/1박</span>
                 </div>
               </div>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import BottomNav from '../components/BottomNav'
+import { formatKrwPrice } from '../utils/currency'
 
 const API_BASE = 'http://localhost:3001/api'
 
@@ -71,8 +72,8 @@ export default function AccomodationDetail() {
 
   const hotel = useMemo(() => ({ ...(detail || {}), ...(stateHotel || {}) }), [detail, stateHotel])
   const nights = checkIn && checkOut ? Math.max(1, Math.round((new Date(checkOut) - new Date(checkIn)) / 86400000)) : 1
-  const basePrice = Number(hotel.price || 0)
-  const totalPrice = basePrice ? basePrice * nights : 0
+  const totalPrice = Number(hotel.price || 0)
+  const nightlyPrice = totalPrice ? totalPrice / nights : 0
   const currency = hotel.currency || 'USD'
   const images = detail?.images?.map(img => img.url).filter(Boolean) || []
   const gallery = [hotel.image, ...images, pickImage(hotelId)].filter(Boolean)
@@ -85,13 +86,13 @@ export default function AccomodationDetail() {
     {
       name: 'Standard Room',
       desc: '기본 객실 · 성인 투숙객에게 적합한 객실입니다.',
-      price: basePrice,
+      price: nightlyPrice,
       policy: '무료취소 가능',
     },
     {
       name: 'Superior Room',
       desc: '여유 있는 공간과 업그레이드된 침구 구성을 제공합니다.',
-      price: basePrice ? Math.round(basePrice * 1.18) : 0,
+      price: nightlyPrice ? Math.round(nightlyPrice * 1.18) : 0,
       policy: '조식 옵션',
     },
   ]
@@ -184,7 +185,7 @@ export default function AccomodationDetail() {
                           <em>{room.policy}</em>
                         </div>
                         <div className="acc-detail-room-price">
-                          {room.price ? `${currency} ${room.price.toLocaleString()}` : '요금 확인'}
+                          {formatKrwPrice(room.price, currency)}
                           <span>/1박</span>
                         </div>
                       </button>
@@ -197,7 +198,7 @@ export default function AccomodationDetail() {
                 <div className="acc-detail-bookbox">
                   <div className="acc-detail-book-price">
                     <span>최저가</span>
-                    <strong>{basePrice ? `${currency} ${basePrice.toLocaleString()}` : '요금 확인'}</strong>
+                    <strong>{formatKrwPrice(nightlyPrice, currency)}</strong>
                     <em>/1박</em>
                   </div>
                   <div className="acc-detail-book-row">
@@ -211,7 +212,7 @@ export default function AccomodationDetail() {
                   {totalPrice > 0 && (
                     <div className="acc-detail-total">
                       <span>총 결제 예상금액</span>
-                      <strong>{currency} {totalPrice.toLocaleString()}</strong>
+                      <strong>{formatKrwPrice(totalPrice, currency)}</strong>
                     </div>
                   )}
                   <button onClick={() => alert('숙소 예약 결제 기능은 아직 연결되지 않았습니다.')}>예약하기</button>

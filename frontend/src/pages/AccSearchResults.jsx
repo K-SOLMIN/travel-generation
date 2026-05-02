@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import BottomNav from '../components/BottomNav'
+import { formatKrwPrice, toKrw } from '../utils/currency'
 
 const API_BASE = 'http://localhost:3001/api'
 
@@ -73,13 +74,13 @@ export default function AccSearchResults() {
   }
 
   const nights = checkIn && checkOut
-    ? Math.round((new Date(checkOut) - new Date(checkIn)) / 86400000)
+    ? Math.max(1, Math.round((new Date(checkOut) - new Date(checkIn)) / 86400000))
     : 1
 
   const filtered = hotels
     .filter(h => !h.rating || starFilter.has(Math.floor(h.rating)))
     .sort((a, b) => {
-      if (sortBy === 'price')  return a.price - b.price
+      if (sortBy === 'price')  return toKrw(a.price, a.currency) - toKrw(b.price, b.currency)
       if (sortBy === 'rating') return (b.rating || 0) - (a.rating || 0)
       return 0
     })
@@ -238,9 +239,9 @@ export default function AccSearchResults() {
                           <span className="asr-free-cancel">무료취소</span>
                           <div className="asr-price-block">
                             <span className="asr-price">
-                              {hotel.currency} {hotel.price.toLocaleString()}
+                              {formatKrwPrice(hotel.price, hotel.currency)}
                             </span>
-                            <span className="asr-price-sub">/{nights}박 세금 포함</span>
+                            <span className="asr-price-sub">총 {nights}박 세금 포함</span>
                           </div>
                         </div>
                       </div>
