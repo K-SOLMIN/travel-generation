@@ -187,4 +187,68 @@ async function searchStays({ checkIn, checkOut, guests = 2, country }) {
   }));
 }
 
-module.exports = { searchStays };
+async function getStayDetail(hotelCode) {
+  const code = String(hotelCode || '').trim();
+  if (!code) throw new Error('호텔 코드가 필요합니다.');
+
+  const qs = new URLSearchParams({
+    language: 'ENG',
+    useSecondaryLanguage: 'false',
+  });
+
+  let res = await fetch(
+    `${BASE_URL}/hotel-content-api/1.0/hotels/${encodeURIComponent(code)}/details?${qs}`,
+    { method: 'GET', headers: getHeaders() }
+  );
+
+  if (!res.ok) {
+    const listQs = new URLSearchParams({
+      codes: code,
+      language: 'ENG',
+      from: '1',
+      to: '1',
+    });
+    res = await fetch(
+      `${BASE_URL}/hotel-content-api/1.0/hotels?${listQs}`,
+      { method: 'GET', headers: getHeaders() }
+    );
+    if (!res.ok) {
+      const text = await res.text();
+      throw new Error(`Hotelbeds ${res.status}: ${text}`);
+    }
+  }
+
+  const json = await res.json();
+  const hotel = json.hotel || json.hotels?.[0] || json;
+  const images = (hotel.images || [])
+    .filter(img => img.path)
+    .slice(0, 12)
+    .map(img => ({
+      type: img.imageTypeCode,
+      url: `https://photos.hotelbeds.com/giata/bigger/${img.path}`,
+    }));
+
+  const facilities = (hotel.facilities || [])
+    .map(f => f.description?.content || f.facilityName || f.facilityCode)
+    .filter(Boolean)
+    .slice(0, 18);
+
+  return {
+    id: String(hotel.code || code),
+    name: hotel.name?.content || hotel.name || '',
+    description: hotel.description?.content || '',
+    address: hotel.address?.content || '',
+    city: hotel.city?.content || hotel.city || '',
+    destination: hotel.destinationName || hotel.destination?.name?.content || '',
+    zone: hotel.zoneName || '',
+    rating: hotel.categoryCode ? parseInt(hotel.categoryCode) : null,
+    category: hotel.categoryName || hotel.categoryCode || '',
+    coordinates: hotel.coordinates || null,
+    phones: (hotel.phones || []).map(p => p.phoneNumber).filter(Boolean),
+    emails: (hotel.emails || []).map(e => e.email).filter(Boolean),
+    images: images.length ? images : [{ type: 'fallback', url: pickImage(code) }],
+    facilities,
+  };
+}
+
+module.exports = { searchStays, getStayDetail };

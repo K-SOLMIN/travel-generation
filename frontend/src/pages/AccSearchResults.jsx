@@ -86,6 +86,17 @@ export default function AccSearchResults() {
 
   const activeFilters = (freeCancel ? 1 : 0) + (starFilter.size < 5 ? 1 : 0)
 
+  const goDetail = (hotel) => {
+    const params = new URLSearchParams({
+      destination,
+      countryKey,
+      checkIn,
+      checkOut,
+      guests: String(guests),
+    })
+    navigate(`/accomodation/${hotel.id}?${params}`, { state: { hotel } })
+  }
+
   return (
     <div className="asr-page">
 
@@ -202,7 +213,7 @@ export default function AccSearchResults() {
               ) : (
                 <div className="asr-list">
                   {filtered.map(hotel => (
-                    <div key={hotel.id} className="asr-card">
+                    <div key={hotel.id} className="asr-card" onClick={() => goDetail(hotel)}>
                       <div className="asr-card-img-wrap">
                         <img
                           src={hotel.image || pickImage(hotel.id)}

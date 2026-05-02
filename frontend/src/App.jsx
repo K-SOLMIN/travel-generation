@@ -10,6 +10,7 @@ import Confirmation from './pages/Confirmation'
 import ESimPage from './pages/ESimPage'
 import Accomodation from './pages/Accomodation'
 import AccSearchResults from './pages/AccSearchResults'
+import AccomodationDetail from './pages/AccomodationDetail'
 import './App.css'
 
 export default function App() {
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="/esim" element={<ESimPage />} />
           <Route path="/accomodation" element={<Accomodation />} />
           <Route path="/accomodation/results" element={<AccSearchResults />} />
+          <Route path="/accomodation/:hotelId" element={<AccomodationDetail />} />
         </Routes>
       </BrowserRouter>
     </SearchProvider>
