@@ -15,18 +15,21 @@ const POPULAR_DESTS = [
 
 const HEROES = [
   {
+    label: '하와이',
     title: '하와이 인기투어',
     sub: '해변, 전망대, 가족 여행지까지',
     query: 'Hawaii attractions',
     image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=900&q=80',
   },
   {
+    label: '파리',
     title: '파리 랜드마크',
     sub: '예약 권장 명소를 한 번에',
     query: 'Paris museums landmarks',
     image: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=900&q=80',
   },
   {
+    label: '오사카',
     title: '오사카 BEST',
     sub: '테마파크와 야경 명소',
     query: 'Osaka tourist attractions',
@@ -42,6 +45,17 @@ const FALLBACK_IMAGES = [
 
 const DEFAULT_TOUR_QUERY = 'Osaka tourist attractions'
 const SEARCH_PLACEHOLDER = '원하는 나라나 명소를 입력해주세요!!'
+
+const SEARCH_LABELS = {
+  'Osaka tourist attractions': '오사카',
+  'Fukuoka tourist attractions': '후쿠오카',
+  'Paris tourist attractions': '파리',
+  'Paris museums landmarks': '파리',
+  'Rome tourist attractions': '로마',
+  'Singapore attractions': '싱가포르',
+  'Hawaii attractions': '하와이',
+  'New York tourist attractions': '뉴욕',
+}
 
 const SORT_OPTIONS = [
   { value: 'default', label: '기본순' },
@@ -68,10 +82,15 @@ function storeUnique(key, item, getId, limit = 6) {
   return next
 }
 
+function getSearchLabel(value) {
+  return SEARCH_LABELS[value] || value
+}
+
 export default function TourTicket() {
   const navigate = useNavigate()
   const [query, setQuery] = useState(DEFAULT_TOUR_QUERY)
   const [input, setInput] = useState('')
+  const [displayQuery, setDisplayQuery] = useState('')
   const [hasSearched, setHasSearched] = useState(false)
   const [tours, setTours] = useState([])
   const [recentSearches, setRecentSearches] = useState(() => getStored('tour_recent_searches'))
@@ -154,14 +173,16 @@ export default function TourTicket() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [isSearchOpen])
 
-  const handleSearch = (value = input) => {
+  const handleSearch = (value = input, label = '') => {
     const next = value.trim()
     if (!next) return
+    const nextLabel = (label || getSearchLabel(next)).trim()
     setQuery(next)
+    setDisplayQuery(nextLabel)
     setHasSearched(true)
     setInput('')
     setIsSearchOpen(false)
-    setRecentSearches(storeUnique('tour_recent_searches', next, v => v, 8))
+    setRecentSearches(storeUnique('tour_recent_searches', nextLabel, v => v, 8))
   }
 
   const toggleFilter = (value) => {
@@ -188,7 +209,7 @@ export default function TourTicket() {
     if (sortBy === 'reviews') return [...filtered].sort((a, b) => Number(b.reviewCount || 0) - Number(a.reviewCount || 0))
     return filtered
   }, [filters, sortBy, tours])
-  const queryLabel = hasSearched ? query : SEARCH_PLACEHOLDER
+  const queryLabel = hasSearched ? displayQuery || getSearchLabel(query) : SEARCH_PLACEHOLDER
 
   return (
     <div className="tour-page">
@@ -202,7 +223,7 @@ export default function TourTicket() {
       <main className="tour-wrap">
         <section className="tour-hero-grid">
           {HEROES.map(hero => (
-            <button key={hero.title} className="tour-hero-card" onClick={() => handleSearch(hero.query)}>
+            <button key={hero.title} className="tour-hero-card" onClick={() => handleSearch(hero.query, hero.label)}>
               <img src={hero.image} alt={hero.title} />
               <span>{hero.sub}</span>
               <strong>{hero.title}</strong>
@@ -238,7 +259,7 @@ export default function TourTicket() {
                     <strong>최근검색어</strong>
                   </div>
                   {recentSearches.length ? recentSearches.map((item, i) => (
-                    <button key={`${item}-modal-${i}`} onClick={() => handleSearch(item)}>{item}</button>
+                    <button key={`${item}-modal-${i}`} onClick={() => handleSearch(item)}>{getSearchLabel(item)}</button>
                   )) : (
                     <p>최근검색어가 없습니다.</p>
                   )}
@@ -304,7 +325,7 @@ export default function TourTicket() {
               <h2>어디로 떠나시나요?</h2>
               <div className="tour-dest-list">
                 {POPULAR_DESTS.map(dest => (
-                  <button key={dest.label} onClick={() => handleSearch(dest.query)}>
+                  <button key={dest.label} onClick={() => handleSearch(dest.query, dest.label)}>
                     <span>{dest.icon}</span>
                     {dest.label}
                   </button>
@@ -333,7 +354,7 @@ export default function TourTicket() {
             <section>
               <div className="tour-section-head">
                 <h2>추천 명소</h2>
-                <span>{hasSearched ? query : '기본 추천'} · {visibleTours.length}개</span>
+                <span>{hasSearched ? queryLabel : '기본 추천'} · {visibleTours.length}개</span>
               </div>
 
               {loading ? (
