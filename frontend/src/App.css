@@ -3341,6 +3341,29 @@
   grid-row: span 2;
 }
 
+.acc-detail-gallery--count-1 {
+  grid-template-columns: 1fr;
+  grid-template-rows: 360px;
+}
+
+.acc-detail-gallery--count-1 img.main {
+  grid-row: auto;
+}
+
+.acc-detail-gallery--count-2 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 360px;
+}
+
+.acc-detail-gallery--count-2 img.main {
+  grid-row: auto;
+}
+
+.acc-detail-gallery--count-3 {
+  grid-template-columns: 2fr 1fr;
+  grid-template-rows: 176px 176px;
+}
+
 .acc-detail-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;

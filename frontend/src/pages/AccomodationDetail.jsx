@@ -132,7 +132,7 @@ export default function AccomodationDetail() {
               <button className="acc-detail-share">공유</button>
             </section>
 
-            <section className="acc-detail-gallery">
+            <section className={`acc-detail-gallery acc-detail-gallery--count-${uniqueGallery.length}`}>
               {uniqueGallery.map((src, i) => (
                 <img key={`${src}-${i}`} src={src} alt={`${hotel.name || 'hotel'} ${i + 1}`} className={i === 0 ? 'main' : ''} />
               ))}
