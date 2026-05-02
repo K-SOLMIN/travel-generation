@@ -4257,17 +4257,15 @@
 
 .tour-modal-body {
   display: grid;
-  grid-template-columns: 200px 210px minmax(0, 1fr);
+  grid-template-columns: 260px minmax(0, 1fr);
   min-height: 330px;
 }
 
-.tour-modal-rank,
 .tour-modal-recent,
 .tour-modal-viewed {
   padding: 20px;
 }
 
-.tour-modal-rank,
 .tour-modal-recent {
   border-right: 1px solid #e5e7eb;
 }
@@ -4293,7 +4291,6 @@
   font-size: 12px;
 }
 
-.tour-modal-rank button,
 .tour-modal-recent button {
   width: 100%;
   display: flex;
@@ -4306,11 +4303,6 @@
   font-size: 14px;
   text-align: left;
   cursor: pointer;
-}
-
-.tour-modal-rank b {
-  width: 18px;
-  color: #2563eb;
 }
 
 .tour-modal-recent p,
@@ -4392,10 +4384,6 @@
   border: 1px solid #e5e7eb;
   border-radius: 10px;
   overflow: hidden;
-}
-
-.tour-filter-panel {
-  margin-top: 14px;
 }
 
 .tour-side-title {
@@ -4730,7 +4718,6 @@
     overflow-y: auto;
   }
 
-  .tour-modal-rank,
   .tour-modal-recent {
     border-right: none;
     border-bottom: 1px solid #e5e7eb;

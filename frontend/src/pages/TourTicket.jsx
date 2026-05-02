@@ -169,7 +169,6 @@ export default function TourTicket() {
     navigate(`/tour-ticket/${tour.id}`, { state: { tour } })
   }
 
-  const rankedSearches = useMemo(() => recentSearches.length ? recentSearches : ['오사카', '후쿠오카', '파리', '로마'], [recentSearches])
   const visibleTours = useMemo(() => {
     const filtered = tours.filter(tour => {
       if (filters.includes('reservation') && !tour.reservationLevel?.includes('권장')) return false
@@ -228,19 +227,6 @@ export default function TourTicket() {
               </form>
 
               <div className="tour-modal-body">
-                <div className="tour-modal-rank">
-                  <div className="tour-modal-title">
-                    <strong>인기검색어</strong>
-                    <span>2026.05.03 기준</span>
-                  </div>
-                  {['오사카', '후쿠오카', '나트랑', '파리', '도쿄', '바르셀로나', '삿포로', '부산', '프라하'].map((item, i) => (
-                    <button key={item} onClick={() => handleSearch(item)}>
-                      <b>{i + 1}</b>
-                      <span>{item}</span>
-                    </button>
-                  ))}
-                </div>
-
                 <div className="tour-modal-recent">
                   <div className="tour-modal-title">
                     <strong>최근검색어</strong>
@@ -278,15 +264,6 @@ export default function TourTicket() {
 
         <section className="tour-dashboard">
           <aside className="tour-side">
-            <div className="tour-side-panel">
-              <div className="tour-side-title">최근검색어</div>
-              {rankedSearches.map((item, i) => (
-                <button key={`${item}-${i}`} onClick={() => handleSearch(item)}>
-                  <b>{i + 1}</b>
-                  <span>{item}</span>
-                </button>
-              ))}
-            </div>
             <div className="tour-side-panel tour-filter-panel">
               <div className="tour-side-title">필터</div>
               <div className="tour-filter-group">
