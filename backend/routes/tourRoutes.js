@@ -47,7 +47,7 @@ function inferTourHints(place) {
 
 function normalizePlace(place) {
   const hints = inferTourHints(place);
-  const photoName = place.photos?.[0]?.name;
+  const photoNames = (place.photos || []).map(photo => photo.name).filter(Boolean).slice(0, 5);
   return {
     id: place.id,
     name: place.displayName?.text || '',
@@ -56,9 +56,13 @@ function normalizePlace(place) {
     reviewCount: place.userRatingCount || 0,
     types: place.types || [],
     openNow: place.regularOpeningHours?.openNow ?? null,
+    openingHours: place.regularOpeningHours?.weekdayDescriptions || [],
+    editorialSummary: place.editorialSummary?.text || '',
+    phoneNumber: place.internationalPhoneNumber || place.nationalPhoneNumber || '',
     websiteUri: place.websiteUri || '',
     googleMapsUri: place.googleMapsUri || '',
-    photoUrl: photoName ? `/api/tours/photo?name=${encodeURIComponent(photoName)}` : '',
+    photoUrl: photoNames[0] ? `/api/tours/photo?name=${encodeURIComponent(photoNames[0])}` : '',
+    photos: photoNames.map(name => `/api/tours/photo?name=${encodeURIComponent(name)}`),
     reservationLevel: hints.reservationLevel,
     costLevel: hints.costLevel,
   };
@@ -106,6 +110,9 @@ router.get('/tours/search', async (req, res, next) => {
           'places.websiteUri',
           'places.googleMapsUri',
           'places.regularOpeningHours',
+          'places.editorialSummary',
+          'places.internationalPhoneNumber',
+          'places.nationalPhoneNumber',
         ].join(','),
       },
       body: JSON.stringify({
@@ -123,6 +130,67 @@ router.get('/tours/search', async (req, res, next) => {
     const json = await response.json();
     const tours = (json.places || []).map(normalizePlace);
     res.json({ query, tours });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * @swagger
+ * /api/tours/{placeId}:
+ *   get:
+ *     tags: [투어티켓]
+ *     summary: 관광명소 상세 조회
+ *     description: Google Places API (New)의 Place Details로 명소 상세 정보를 조회합니다.
+ *     parameters:
+ *       - in: path
+ *         name: placeId
+ *         required: true
+ *         schema: { type: string }
+ *     responses:
+ *       200:
+ *         description: 관광명소 상세 정보
+ *       500:
+ *         $ref: '#/components/responses/Error'
+ */
+router.get('/tours/:placeId', async (req, res, next) => {
+  try {
+    const key = requireGoogleKey();
+    const placeId = String(req.params.placeId || '').trim();
+    if (!placeId) {
+      const err = new Error('placeId가 필요합니다.');
+      err.status = 400;
+      throw err;
+    }
+
+    const response = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}?languageCode=ko`, {
+      headers: {
+        'X-Goog-Api-Key': key,
+        'X-Goog-FieldMask': [
+          'id',
+          'displayName',
+          'formattedAddress',
+          'rating',
+          'userRatingCount',
+          'types',
+          'photos',
+          'websiteUri',
+          'googleMapsUri',
+          'regularOpeningHours',
+          'editorialSummary',
+          'internationalPhoneNumber',
+          'nationalPhoneNumber',
+        ].join(','),
+      },
+    });
+
+    if (!response.ok) {
+      const text = await response.text();
+      throw new Error(`Google Place Details ${response.status}: ${text}`);
+    }
+
+    const place = await response.json();
+    res.json(normalizePlace(place));
   } catch (err) {
     next(err);
   }

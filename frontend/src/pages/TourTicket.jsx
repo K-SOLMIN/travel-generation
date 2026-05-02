@@ -85,7 +85,7 @@ export default function TourTicket() {
 
   const handleTourClick = (tour) => {
     setRecentTours(storeUnique('tour_recent_viewed', tour, v => v.id, 6))
-    if (tour.googleMapsUri) window.open(tour.googleMapsUri, '_blank', 'noopener,noreferrer')
+    navigate(`/tour-ticket/${tour.id}`, { state: { tour } })
   }
 
   const rankedSearches = useMemo(() => recentSearches.length ? recentSearches : ['오사카', '후쿠오카', '파리', '로마'], [recentSearches])
