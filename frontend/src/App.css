@@ -4482,18 +4482,27 @@
 
 .tour-dest-list button {
   min-width: 86px;
-  border: none;
-  background: transparent;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fff;
   color: #111827;
   cursor: pointer;
   font-size: 13px;
   font-weight: 800;
+  padding: 12px 10px;
+  transition: border-color 0.18s, box-shadow 0.18s, transform 0.18s;
+}
+
+.tour-dest-list button:hover {
+  border-color: #2563eb;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.12);
+  transform: translateY(-2px);
 }
 
 .tour-dest-list span {
   display: block;
-  font-size: 34px;
-  margin-bottom: 8px;
+  font-size: 32px;
+  margin-bottom: 7px;
 }
 
 .tour-section-head {
