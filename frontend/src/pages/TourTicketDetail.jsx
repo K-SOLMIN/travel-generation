@@ -44,6 +44,7 @@ export default function TourTicketDetail() {
   const photos = (tour.photos?.length ? tour.photos : [tour.photoUrl, ...FALLBACK_IMAGES]).filter(Boolean).slice(0, 4)
   const openLabel = tour.openNow === true ? '현재 운영 중' : tour.openNow === false ? '현재 운영 종료' : '운영시간 확인 필요'
   const types = (tour.types || []).filter(type => !['point_of_interest', 'establishment'].includes(type)).slice(0, 5)
+  const reviews = (tour.reviews || []).slice(0, 10)
 
   useEffect(() => {
     const query = [tour.name, tour.address].filter(Boolean).join(' ')
@@ -141,6 +142,21 @@ export default function TourTicketDetail() {
                 <div><span>전화</span><strong>{tour.phoneNumber || '정보 없음'}</strong></div>
                 <div><span>운영</span><strong>{openLabel}</strong></div>
                 <div><span>티켓</span><strong>{tour.costLevel || '입장료 가능성 있음'}</strong></div>
+                <div><span>공식 사이트</span><strong>{tour.websiteUri ? '제공됨' : '정보 없음'}</strong></div>
+              </div>
+              <div className="tour-detail-link-actions">
+                <button
+                  className="tour-detail-site-link"
+                  disabled={!tour.websiteUri}
+                  onClick={() => tour.websiteUri && window.open(tour.websiteUri, '_blank', 'noopener,noreferrer')}
+                >
+                  공식 사이트 보기
+                </button>
+                {tour.googleMapsUri && (
+                  <button className="tour-detail-map-link" onClick={() => window.open(tour.googleMapsUri, '_blank', 'noopener,noreferrer')}>
+                    Google Maps 보기
+                  </button>
+                )}
               </div>
             </div>
 
@@ -182,11 +198,33 @@ export default function TourTicketDetail() {
 
           <aside className="tour-detail-side">
             <div className="tour-detail-book">
-              <span>예약/비용 안내</span>
-              <strong>{tour.reservationLevel || '예약 권장'}</strong>
-              <p>{tour.costLevel || '입장료 가능성 있음'} · 정확한 금액은 공식 사이트에서 확인해주세요.</p>
-              {tour.websiteUri && <button onClick={() => window.open(tour.websiteUri, '_blank', 'noopener,noreferrer')}>공식 사이트 보기</button>}
-              {tour.googleMapsUri && <button className="ghost" onClick={() => window.open(tour.googleMapsUri, '_blank', 'noopener,noreferrer')}>Google Maps에서 보기</button>}
+              <div className="tour-review-head">
+                <span>Google 리뷰</span>
+                <strong>{tour.rating ? `★ ${tour.rating}` : '리뷰'}</strong>
+                <p>{tour.reviewCount ? `총 ${Number(tour.reviewCount).toLocaleString()}개 리뷰 중 일부입니다.` : '리뷰 정보가 부족합니다.'}</p>
+              </div>
+              {reviews.length ? (
+                <div className="tour-review-list">
+                  {reviews.map((review, i) => (
+                    <article key={`${review.authorName}-${review.publishTime}-${i}`} className="tour-review-item">
+                      <div>
+                        {review.authorPhotoUri && <img src={review.authorPhotoUri} alt="" />}
+                        <div>
+                          {review.authorUri ? (
+                            <a href={review.authorUri} target="_blank" rel="noreferrer">{review.authorName}</a>
+                          ) : (
+                            <b>{review.authorName}</b>
+                          )}
+                          <span>{review.rating ? `★ ${review.rating}` : '평점 없음'}{review.relativeTime ? ` · ${review.relativeTime}` : ''}</span>
+                        </div>
+                      </div>
+                      <p>{review.text}</p>
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <div className="tour-review-empty">표시할 리뷰가 없습니다.</div>
+              )}
             </div>
           </aside>
         </section>

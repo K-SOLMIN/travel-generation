@@ -45,6 +45,22 @@ function inferTourHints(place) {
   };
 }
 
+function normalizeReviews(reviews) {
+  return (reviews || [])
+    .map(review => ({
+      authorName: review.authorAttribution?.displayName || 'Google 사용자',
+      authorUri: review.authorAttribution?.uri || '',
+      authorPhotoUri: review.authorAttribution?.photoUri || '',
+      rating: review.rating || null,
+      text: review.text?.text || review.originalText?.text || '',
+      relativeTime: review.relativePublishTimeDescription || '',
+      publishTime: review.publishTime || '',
+      googleMapsUri: review.googleMapsUri || '',
+    }))
+    .filter(review => review.text || review.rating)
+    .slice(0, 10);
+}
+
 function normalizePlace(place) {
   const hints = inferTourHints(place);
   const photoNames = (place.photos || []).map(photo => photo.name).filter(Boolean).slice(0, 5);
@@ -66,6 +82,7 @@ function normalizePlace(place) {
     photos: photoNames.map(name => `/api/tours/photo?name=${encodeURIComponent(name)}`),
     reservationLevel: hints.reservationLevel,
     costLevel: hints.costLevel,
+    reviews: normalizeReviews(place.reviews),
   };
 }
 
@@ -215,6 +232,7 @@ router.get('/tours/:placeId', async (req, res, next) => {
           'location',
           'regularOpeningHours',
           'editorialSummary',
+          'reviews',
           'internationalPhoneNumber',
           'nationalPhoneNumber',
         ].join(','),

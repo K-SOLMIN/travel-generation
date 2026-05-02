@@ -5005,6 +5005,39 @@
   text-align: right;
 }
 
+.tour-detail-link-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.tour-detail-site-link,
+.tour-detail-map-link {
+  border: none;
+  border-radius: 10px;
+  padding: 13px;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.tour-detail-site-link {
+  background: #111827;
+  color: #fff;
+}
+
+.tour-detail-site-link:disabled {
+  background: #d1d5db;
+  color: #6b7280;
+  cursor: not-allowed;
+}
+
+.tour-detail-map-link {
+  background: #eff6ff;
+  color: var(--primary, #2563eb);
+}
+
 .tour-detail-map-head {
   display: flex;
   align-items: flex-start;
@@ -5082,44 +5115,93 @@
 }
 
 .tour-detail-book {
-  padding: 20px;
+  padding: 18px;
   box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
 }
 
-.tour-detail-book span,
-.tour-detail-book p {
+.tour-review-head span,
+.tour-review-head p {
   color: #6b7280;
   font-size: 13px;
 }
 
-.tour-detail-book strong {
+.tour-review-head strong {
   display: block;
   margin: 8px 0 8px;
   color: var(--primary, #2563eb);
   font-size: 22px;
 }
 
-.tour-detail-book p {
+.tour-review-head p {
   margin: 0 0 16px;
   line-height: 1.6;
 }
 
-.tour-detail-book button {
-  width: 100%;
-  border: none;
-  border-radius: 10px;
-  background: #111827;
-  color: #fff;
-  padding: 13px;
-  font-size: 14px;
-  font-weight: 900;
-  cursor: pointer;
-  margin-top: 8px;
+.tour-review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.tour-detail-book button.ghost {
-  background: #eff6ff;
-  color: var(--primary, #2563eb);
+.tour-review-item {
+  padding-top: 12px;
+  border-top: 1px solid #edf0f4;
+}
+
+.tour-review-item > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tour-review-item img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #e5e7eb;
+}
+
+.tour-review-item a,
+.tour-review-item b,
+.tour-review-item span {
+  display: block;
+}
+
+.tour-review-item a,
+.tour-review-item b {
+  color: #111827;
+  font-size: 13px;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.tour-review-item span {
+  margin-top: 2px;
+  color: #f59e0b;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.tour-review-item p {
+  margin: 9px 0 0;
+  color: #4b5563;
+  font-size: 13px;
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tour-review-empty {
+  padding: 18px;
+  border: 1px solid #edf0f4;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #9ca3af;
+  font-size: 13px;
+  text-align: center;
 }
 
 .tour-detail-loading {

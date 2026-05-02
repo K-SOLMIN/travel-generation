@@ -65,7 +65,7 @@ const SORT_OPTIONS = [
 
 const FILTER_OPTIONS = [
   { value: 'reservation', label: '예약 권장' },
-  { value: 'paid', label: '입장료 가능' },
+  { value: 'paid', label: '입장료 있음' },
   { value: 'free', label: '무료 가능' },
   { value: 'open', label: '현재 영업중' },
   { value: 'rated', label: '평점 있음' },
@@ -186,7 +186,7 @@ export default function TourTicket() {
   }
 
   const toggleFilter = (value) => {
-    setFilters(prev => prev.includes(value) ? prev.filter(item => item !== value) : [...prev, value])
+    setFilters(prev => prev.includes(value) ? [] : [value])
   }
 
   const removeRecentSearch = (value) => {
@@ -315,7 +315,7 @@ export default function TourTicket() {
                 ))}
               </div>
               <div className="tour-filter-group">
-                <span>조건</span>
+                <span>필터</span>
                 {FILTER_OPTIONS.map(option => (
                   <button
                     key={option.value}
