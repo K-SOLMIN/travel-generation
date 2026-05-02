@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import BottomNav from '../components/BottomNav'
 import { formatKrwPrice } from '../utils/currency'
+import { createStayBooking } from '../services/accomodationApi'
 
 const API_BASE = 'http://localhost:3001/api'
 
@@ -54,6 +55,10 @@ export default function AccomodationDetail() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [activeRoom, setActiveRoom] = useState(0)
+  const [guestName, setGuestName] = useState('')
+  const [email, setEmail] = useState('')
+  const [booking, setBooking] = useState(false)
+  const [bookingError, setBookingError] = useState('')
 
   useEffect(() => {
     setLoading(true)
@@ -96,6 +101,35 @@ export default function AccomodationDetail() {
       policy: '조식 옵션',
     },
   ]
+
+  const handleBooking = async () => {
+    if (!guestName.trim() || !email.trim()) {
+      setBookingError('예약자 이름과 이메일을 입력해주세요.')
+      return
+    }
+    setBooking(true)
+    setBookingError('')
+    try {
+      const data = await createStayBooking({
+        hotelCode: hotelId,
+        hotelName: hotel.name || detail?.name,
+        location: hotel.location || [detail?.zone, detail?.destination].filter(Boolean).join(' · ') || destination,
+        country: countryKey,
+        checkIn,
+        checkOut,
+        guests,
+        guestName: guestName.trim(),
+        email: email.trim(),
+        image: uniqueGallery[0],
+      })
+      sessionStorage.setItem('stay_booking', JSON.stringify(data))
+      navigate(`/accomodation/confirmation/${data.booking_reference}`, { state: { booking: data } })
+    } catch (err) {
+      setBookingError(err.message || '숙소 예약 처리 중 오류가 발생했습니다.')
+    } finally {
+      setBooking(false)
+    }
+  }
 
   return (
     <div className="acc-detail-page">
@@ -215,7 +249,20 @@ export default function AccomodationDetail() {
                       <strong>{formatKrwPrice(totalPrice, currency)}</strong>
                     </div>
                   )}
-                  <button onClick={() => alert('숙소 예약 결제 기능은 아직 연결되지 않았습니다.')}>예약하기</button>
+                  <div className="acc-detail-book-form">
+                    <label>
+                      예약자 이름
+                      <input value={guestName} onChange={e => setGuestName(e.target.value)} placeholder="홍길동" />
+                    </label>
+                    <label>
+                      이메일
+                      <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="guest@example.com" />
+                    </label>
+                  </div>
+                  {bookingError && <div className="acc-detail-book-error">{bookingError}</div>}
+                  <button disabled={booking} onClick={handleBooking}>
+                    {booking ? '예약 처리 중...' : '예약하기'}
+                  </button>
                   <p>세금 및 수수료는 실제 예약 단계에서 달라질 수 있습니다.</p>
                 </div>
               </aside>

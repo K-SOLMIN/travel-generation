@@ -18,4 +18,13 @@ async function getStayDetail(req, res, next) {
   }
 }
 
-module.exports = { searchStays, getStayDetail };
+async function createMockStayBooking(req, res, next) {
+  try {
+    const data = await accomodationService.createMockStayBooking(req.body);
+    res.json(data);
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { searchStays, getStayDetail, createMockStayBooking };

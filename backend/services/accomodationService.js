@@ -1,4 +1,5 @@
 const { BASE_URL, getHeaders } = require('../config/hotelbeds');
+const { genStayBookingRef, sendStayBookingEmail } = require('./emailService');
 
 const COORDS = {
   /* 기존 7개국 */
@@ -187,6 +188,117 @@ async function searchStays({ checkIn, checkOut, guests = 2, country }) {
   }));
 }
 
+function buildAvailabilityBody({ checkIn, checkOut, guests = 2, country, hotelCode }) {
+  const defaults = getDefaultDates();
+  const ci = checkIn || defaults.checkIn;
+  const co = checkOut || defaults.checkOut;
+  const body = {
+    stay: { checkIn: ci, checkOut: co },
+    occupancies: [{ rooms: 1, adults: Number(guests), children: 0 }],
+    filter: { maxHotels: 20 },
+  };
+
+  if (hotelCode) {
+    body.hotels = { hotel: [Number(hotelCode)] };
+    body.filter.maxHotels = 1;
+    return body;
+  }
+
+  const coords = COORDS[country];
+  if (!coords) throw new Error(`지원하지 않는 여행지: ${country}`);
+  body.geolocation = {
+    latitude: coords.latitude,
+    longitude: coords.longitude,
+    radius: coords.radius,
+    unit: 'km',
+  };
+  return body;
+}
+
+async function fetchAvailableHotels({ checkIn, checkOut, guests = 2, country, hotelCode }) {
+  const res = await fetch(`${BASE_URL}/hotel-api/1.0/hotels`, {
+    method: 'POST',
+    headers: getHeaders(),
+    body: JSON.stringify(buildAvailabilityBody({ checkIn, checkOut, guests, country, hotelCode })),
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Hotelbeds ${res.status}: ${text}`);
+  }
+
+  const json = await res.json();
+  return json.hotels?.hotels || [];
+}
+
+async function createMockStayBooking({ hotelCode, checkIn, checkOut, guests = 1, country, guestName, email, hotelName, location, image }) {
+  if (!hotelCode || !checkIn || !checkOut || !email || !guestName) {
+    const err = new Error('숙소 예약에 필요한 값이 누락되었습니다.');
+    err.status = 400;
+    throw err;
+  }
+
+  const hotels = await fetchAvailableHotels({ checkIn, checkOut, guests, country, hotelCode });
+  const availableHotel = hotels.find(h => String(h.code) === String(hotelCode));
+
+  if (!availableHotel) {
+    const err = new Error('선택한 일정에는 예약 가능한 객실이 없습니다.');
+    err.status = 409;
+    throw err;
+  }
+
+  const nights = Math.max(1, Math.round((new Date(checkOut) - new Date(checkIn)) / 86400000));
+  const bookingRef = genStayBookingRef();
+  const price = parseFloat(availableHotel.minRate || 0);
+  const currency = availableHotel.currency || 'USD';
+  const resolvedHotelName = availableHotel.name || hotelName || '';
+  const resolvedLocation = [availableHotel.zoneName, availableHotel.destinationName].filter(Boolean).join(' · ') || location || '';
+
+  const booking = {
+    id: `stay_demo_${Math.random().toString(36).slice(2, 14)}`,
+    booking_reference: bookingRef,
+    status: 'confirmed',
+    test_mode: true,
+    guest_name: guestName,
+    email,
+    hotel: {
+      id: String(availableHotel.code || hotelCode),
+      name: resolvedHotelName,
+      location: resolvedLocation,
+      image,
+    },
+    check_in: checkIn,
+    check_out: checkOut,
+    nights,
+    guests: Number(guests),
+    total_amount: price,
+    total_currency: currency,
+    created_at: new Date().toISOString(),
+  };
+
+  try {
+    booking.email_sent = await sendStayBookingEmail({
+      to: email,
+      guestName,
+      bookingRef,
+      hotelName: resolvedHotelName,
+      location: resolvedLocation,
+      checkIn,
+      checkOut,
+      nights,
+      guests,
+      totalPrice: price,
+      currency,
+      image,
+    });
+  } catch (err) {
+    console.error('Stay email error:', err.message);
+    booking.email_sent = false;
+  }
+
+  return booking;
+}
+
 async function getStayDetail(hotelCode) {
   const code = String(hotelCode || '').trim();
   if (!code) throw new Error('호텔 코드가 필요합니다.');
@@ -251,4 +363,4 @@ async function getStayDetail(hotelCode) {
   };
 }
 
-module.exports = { searchStays, getStayDetail };
+module.exports = { searchStays, getStayDetail, createMockStayBooking };
