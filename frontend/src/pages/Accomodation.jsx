@@ -453,7 +453,18 @@ export default function Accomodation() {
 
   useEffect(() => { setHotelsByCountry(MOCK_HOTELS) }, [])
 
-  const handleSearch = () => { fetchHotels(checkIn, checkOut, guests) }
+  const handleSearch = () => {
+    if (!selectedCountry && !destination) return
+    const defaults = getDefaultDates()
+    const params = new URLSearchParams({
+      destination: destination || selectedCountry || '',
+      countryKey:  selectedCountry || '',
+      checkIn:     checkIn  || defaults.checkIn,
+      checkOut:    checkOut || defaults.checkOut,
+      guests:      String(guests),
+    })
+    navigate(`/accomodation/results?${params}`)
+  }
 
   const dateLabel = (() => {
     if (!checkIn) return '날짜 선택'
