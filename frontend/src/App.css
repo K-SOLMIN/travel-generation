@@ -4291,7 +4291,7 @@
   font-size: 12px;
 }
 
-.tour-modal-recent button {
+.tour-modal-recent > button {
   width: 100%;
   display: flex;
   align-items: center;
@@ -4303,6 +4303,48 @@
   font-size: 14px;
   text-align: left;
   cursor: pointer;
+}
+
+.tour-recent-search-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32px;
+  align-items: center;
+  gap: 6px;
+}
+
+.tour-recent-search-row button {
+  border: none;
+  background: transparent;
+  color: #4b5563;
+  cursor: pointer;
+}
+
+.tour-recent-search-row button:first-child {
+  min-width: 0;
+  padding: 8px 0;
+  font-size: 14px;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tour-recent-search-row button:last-child {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: #9ca3af;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.tour-recent-search-row button:hover {
+  color: #111827;
+}
+
+.tour-recent-search-row button:last-child:hover {
+  background: #f3f4f6;
+  color: #ef4444;
 }
 
 .tour-modal-recent p,

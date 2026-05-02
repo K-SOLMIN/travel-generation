@@ -189,6 +189,12 @@ export default function TourTicket() {
     setFilters(prev => prev.includes(value) ? prev.filter(item => item !== value) : [...prev, value])
   }
 
+  const removeRecentSearch = (value) => {
+    const next = recentSearches.filter(item => item !== value)
+    localStorage.setItem('tour_recent_searches', JSON.stringify(next))
+    setRecentSearches(next)
+  }
+
   const handleTourClick = (tour) => {
     setIsSearchOpen(false)
     setRecentTours(storeUnique('tour_recent_viewed', tour, v => v.id, 6))
@@ -259,7 +265,10 @@ export default function TourTicket() {
                     <strong>최근검색어</strong>
                   </div>
                   {recentSearches.length ? recentSearches.map((item, i) => (
-                    <button key={`${item}-modal-${i}`} onClick={() => handleSearch(item)}>{getSearchLabel(item)}</button>
+                    <div key={`${item}-modal-${i}`} className="tour-recent-search-row">
+                      <button type="button" onClick={() => handleSearch(item)}>{getSearchLabel(item)}</button>
+                      <button type="button" aria-label={`${getSearchLabel(item)} 삭제`} onClick={() => removeRecentSearch(item)}>×</button>
+                    </div>
                   )) : (
                     <p>최근검색어가 없습니다.</p>
                   )}
