@@ -3050,15 +3050,20 @@
 }
 
 /* ── 왼쪽 사이드바 ── */
-.asr-sidebar { width: 220px; flex-shrink: 0; }
+.asr-sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 80px;
+  align-self: flex-start;
+}
 
 .asr-filter-panel {
   background: #fff;
   border-radius: 12px;
   border: 1px solid var(--border, #e5e7eb);
-  overflow: hidden;
-  position: sticky;
-  top: 80px;
+  overflow-y: auto;
+  max-height: calc(100vh - 104px);
 }
 .asr-filter-hd {
   display: flex;
