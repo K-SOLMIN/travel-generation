@@ -40,6 +40,20 @@ const FALLBACK_IMAGES = [
   'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=700&q=80',
 ]
 
+const SORT_OPTIONS = [
+  { value: 'default', label: '기본순' },
+  { value: 'rating', label: '평점순' },
+  { value: 'reviews', label: '리뷰 많은순' },
+]
+
+const FILTER_OPTIONS = [
+  { value: 'reservation', label: '예약 권장' },
+  { value: 'paid', label: '입장료 가능' },
+  { value: 'free', label: '무료 가능' },
+  { value: 'open', label: '현재 영업중' },
+  { value: 'rated', label: '평점 있음' },
+]
+
 function getStored(key) {
   try { return JSON.parse(localStorage.getItem(key) || '[]') } catch { return [] }
 }
@@ -58,12 +72,16 @@ export default function TourTicket() {
   const [tours, setTours] = useState([])
   const [recentSearches, setRecentSearches] = useState(() => getStored('tour_recent_searches'))
   const [recentTours, setRecentTours] = useState(() => getStored('tour_recent_viewed'))
+  const [isSearchOpen, setIsSearchOpen] = useState(false)
+  const [sortBy, setSortBy] = useState('default')
+  const [filters, setFilters] = useState([])
   const [loading, setLoading] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
   const [nextPageToken, setNextPageToken] = useState('')
   const [error, setError] = useState('')
   const [loadMoreError, setLoadMoreError] = useState('')
   const loadMoreRef = useRef(null)
+  const searchInputRef = useRef(null)
 
   useEffect(() => {
     setLoading(true)
@@ -120,20 +138,52 @@ export default function TourTicket() {
     return () => observer.disconnect()
   }, [error, loadMoreTours, loading, nextPageToken])
 
+  useEffect(() => {
+    if (!isSearchOpen) return undefined
+    searchInputRef.current?.focus()
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setIsSearchOpen(false)
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isSearchOpen])
+
   const handleSearch = (value = input) => {
     const next = value.trim()
     if (!next) return
     setQuery(next)
     setInput('')
+    setIsSearchOpen(false)
     setRecentSearches(storeUnique('tour_recent_searches', next, v => v, 8))
   }
 
+  const toggleFilter = (value) => {
+    setFilters(prev => prev.includes(value) ? prev.filter(item => item !== value) : [...prev, value])
+  }
+
   const handleTourClick = (tour) => {
+    setIsSearchOpen(false)
     setRecentTours(storeUnique('tour_recent_viewed', tour, v => v.id, 6))
     navigate(`/tour-ticket/${tour.id}`, { state: { tour } })
   }
 
   const rankedSearches = useMemo(() => recentSearches.length ? recentSearches : ['오사카', '후쿠오카', '파리', '로마'], [recentSearches])
+  const visibleTours = useMemo(() => {
+    const filtered = tours.filter(tour => {
+      if (filters.includes('reservation') && !tour.reservationLevel?.includes('권장')) return false
+      if (filters.includes('paid') && !tour.costLevel?.includes('입장료')) return false
+      if (filters.includes('free') && !tour.costLevel?.includes('무료')) return false
+      if (filters.includes('open') && tour.openNow !== true) return false
+      if (filters.includes('rated') && !tour.rating) return false
+      return true
+    })
+
+    if (sortBy === 'rating') return [...filtered].sort((a, b) => Number(b.rating || 0) - Number(a.rating || 0))
+    if (sortBy === 'reviews') return [...filtered].sort((a, b) => Number(b.reviewCount || 0) - Number(a.reviewCount || 0))
+    return filtered
+  }, [filters, sortBy, tours])
 
   return (
     <div className="tour-page">
@@ -155,11 +205,76 @@ export default function TourTicket() {
           ))}
         </section>
 
-        <form className="tour-search" onSubmit={e => { e.preventDefault(); handleSearch() }}>
+        <button className="tour-search tour-search-trigger" onClick={() => setIsSearchOpen(true)}>
           <span>🔍</span>
-          <input value={input} onChange={e => setInput(e.target.value)} placeholder='도시나 명소 검색 예: "Paris museum"' />
-          <button>검색</button>
-        </form>
+          <strong>{query}</strong>
+          <em>검색</em>
+        </button>
+
+        {isSearchOpen && (
+          <div className="tour-search-modal" onMouseDown={e => {
+            if (e.target === e.currentTarget) setIsSearchOpen(false)
+          }}>
+            <div className="tour-search-panel" role="dialog" aria-modal="true" aria-label="투어 검색">
+              <form className="tour-modal-search" onSubmit={e => { e.preventDefault(); handleSearch() }}>
+                <span>🔍</span>
+                <input
+                  ref={searchInputRef}
+                  value={input}
+                  onChange={e => setInput(e.target.value)}
+                  placeholder='도시나 명소 검색 예: "Paris museum"'
+                />
+                <button>검색</button>
+              </form>
+
+              <div className="tour-modal-body">
+                <div className="tour-modal-rank">
+                  <div className="tour-modal-title">
+                    <strong>인기검색어</strong>
+                    <span>2026.05.03 기준</span>
+                  </div>
+                  {['오사카', '후쿠오카', '나트랑', '파리', '도쿄', '바르셀로나', '삿포로', '부산', '프라하'].map((item, i) => (
+                    <button key={item} onClick={() => handleSearch(item)}>
+                      <b>{i + 1}</b>
+                      <span>{item}</span>
+                    </button>
+                  ))}
+                </div>
+
+                <div className="tour-modal-recent">
+                  <div className="tour-modal-title">
+                    <strong>최근검색어</strong>
+                  </div>
+                  {recentSearches.length ? recentSearches.map((item, i) => (
+                    <button key={`${item}-modal-${i}`} onClick={() => handleSearch(item)}>{item}</button>
+                  )) : (
+                    <p>최근검색어가 없습니다.</p>
+                  )}
+                </div>
+
+                <div className="tour-modal-viewed">
+                  <div className="tour-modal-banner">예약 권장 명소를 빠르게 찾아보세요</div>
+                  <div className="tour-modal-title">
+                    <strong>최근 본 투어</strong>
+                  </div>
+                  {recentTours.length ? (
+                    <div className="tour-modal-card-list">
+                      {recentTours.map(tour => (
+                        <button key={tour.id} onClick={() => handleTourClick(tour)}>
+                          <img src={tour.photoUrl || FALLBACK_IMAGES[0]} alt={tour.name} />
+                          <strong>{tour.name}</strong>
+                          <span>{tour.rating ? `★ ${tour.rating} (${Number(tour.reviewCount || 0).toLocaleString()})` : '평점 정보 없음'}</span>
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <p>최근 본 투어가 없습니다.</p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         <section className="tour-dashboard">
           <aside className="tour-side">
@@ -171,6 +286,33 @@ export default function TourTicket() {
                   <span>{item}</span>
                 </button>
               ))}
+            </div>
+            <div className="tour-side-panel tour-filter-panel">
+              <div className="tour-side-title">필터</div>
+              <div className="tour-filter-group">
+                <span>정렬</span>
+                {SORT_OPTIONS.map(option => (
+                  <button
+                    key={option.value}
+                    className={sortBy === option.value ? 'is-active' : ''}
+                    onClick={() => setSortBy(option.value)}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+              <div className="tour-filter-group">
+                <span>조건</span>
+                {FILTER_OPTIONS.map(option => (
+                  <button
+                    key={option.value}
+                    className={filters.includes(option.value) ? 'is-active' : ''}
+                    onClick={() => toggleFilter(option.value)}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </aside>
 
@@ -208,7 +350,7 @@ export default function TourTicket() {
             <section>
               <div className="tour-section-head">
                 <h2>추천 명소</h2>
-                <span>{query}</span>
+                <span>{query} · {visibleTours.length}개</span>
               </div>
 
               {loading ? (
@@ -219,22 +361,26 @@ export default function TourTicket() {
                 <div className="tour-error">{error}</div>
               ) : (
                 <>
-                  <div className="tour-grid">
-                    {tours.map((tour, i) => (
-                      <button key={tour.id} className="tour-card" onClick={() => handleTourClick(tour)}>
-                        <img src={tour.photoUrl || FALLBACK_IMAGES[i % FALLBACK_IMAGES.length]} alt={tour.name} />
-                        <div className="tour-badges">
-                          <span className="tour-badge tour-badge-blue">{tour.reservationLevel}</span>
-                          <span className="tour-badge tour-badge-green">{tour.costLevel}</span>
-                        </div>
-                        <div className="tour-card-body">
-                          <strong>{tour.name}</strong>
-                          <span>{tour.address}</span>
-                          <em>{tour.rating ? `★ ${tour.rating} (${Number(tour.reviewCount || 0).toLocaleString()})` : '평점 정보 없음'}</em>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
+                  {visibleTours.length ? (
+                    <div className="tour-grid">
+                      {visibleTours.map((tour, i) => (
+                        <button key={tour.id} className="tour-card" onClick={() => handleTourClick(tour)}>
+                          <img src={tour.photoUrl || FALLBACK_IMAGES[i % FALLBACK_IMAGES.length]} alt={tour.name} />
+                          <div className="tour-badges">
+                            <span className="tour-badge tour-badge-blue">{tour.reservationLevel}</span>
+                            <span className="tour-badge tour-badge-green">{tour.costLevel}</span>
+                          </div>
+                          <div className="tour-card-body">
+                            <strong>{tour.name}</strong>
+                            <span>{tour.address}</span>
+                            <em>{tour.rating ? `★ ${tour.rating} (${Number(tour.reviewCount || 0).toLocaleString()})` : '평점 정보 없음'}</em>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="tour-error">선택한 필터에 맞는 명소가 없습니다.</div>
+                  )}
                   {nextPageToken ? (
                     <div ref={loadMoreRef} className="tour-load-more">
                       {loadingMore ? '명소를 더 불러오는 중...' : '아래로 스크롤하면 더 불러와요'}
