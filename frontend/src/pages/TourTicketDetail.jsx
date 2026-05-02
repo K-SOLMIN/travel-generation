@@ -23,6 +23,8 @@ export default function TourTicketDetail() {
   const [detail, setDetail] = useState(stateTour)
   const [loading, setLoading] = useState(!stateTour)
   const [error, setError] = useState('')
+  const [mapUrls, setMapUrls] = useState(null)
+  const [mapError, setMapError] = useState('')
 
   useEffect(() => {
     if (!placeId) return
@@ -42,6 +44,32 @@ export default function TourTicketDetail() {
   const photos = (tour.photos?.length ? tour.photos : [tour.photoUrl, ...FALLBACK_IMAGES]).filter(Boolean).slice(0, 4)
   const openLabel = tour.openNow === true ? '현재 운영 중' : tour.openNow === false ? '현재 운영 종료' : '운영시간 확인 필요'
   const types = (tour.types || []).filter(type => !['point_of_interest', 'establishment'].includes(type)).slice(0, 5)
+
+  useEffect(() => {
+    const query = [tour.name, tour.address].filter(Boolean).join(' ')
+    if (!query) return undefined
+
+    const controller = new AbortController()
+    const params = new URLSearchParams({ query })
+    const lat = tour.coordinates?.latitude
+    const lng = tour.coordinates?.longitude
+    if (lat && lng) {
+      params.set('lat', String(lat))
+      params.set('lng', String(lng))
+    }
+
+    setMapError('')
+    fetch(`/api/maps/embed-url?${params.toString()}`, { signal: controller.signal })
+      .then(r => r.json().then(data => {
+        if (!r.ok || data.error) throw new Error(data.error || '지도를 불러오지 못했습니다')
+        setMapUrls(data)
+      }))
+      .catch(err => {
+        if (err.name !== 'AbortError') setMapError(err.message || '지도를 불러오지 못했습니다')
+      })
+
+    return () => controller.abort()
+  }, [tour.address, tour.coordinates?.latitude, tour.coordinates?.longitude, tour.name])
 
   if (loading) {
     return (
@@ -113,6 +141,32 @@ export default function TourTicketDetail() {
                 <div><span>전화</span><strong>{tour.phoneNumber || '정보 없음'}</strong></div>
                 <div><span>운영</span><strong>{openLabel}</strong></div>
                 <div><span>티켓</span><strong>{tour.costLevel || '입장료 가능성 있음'}</strong></div>
+              </div>
+            </div>
+
+            <div className="tour-detail-card">
+              <div className="tour-detail-map-head">
+                <div>
+                  <h2>위치 확인</h2>
+                  <span>{tour.address || 'Google Maps 기준 위치'}</span>
+                </div>
+                {(mapUrls?.externalUrl || tour.googleMapsUri) && (
+                  <button onClick={() => window.open(mapUrls?.externalUrl || tour.googleMapsUri, '_blank', 'noopener,noreferrer')}>
+                    새 탭에서 보기
+                  </button>
+                )}
+              </div>
+              <div className="tour-detail-map">
+                {mapError ? (
+                  <div className="tour-detail-map-state">
+                    <strong>{mapError}</strong>
+                    <span>Google Maps API 키 설정 또는 명소 위치 정보를 확인해주세요.</span>
+                  </div>
+                ) : mapUrls?.embedUrl ? (
+                  <iframe title={`${tour.name || '투어'} 위치 지도`} src={mapUrls.embedUrl} loading="lazy" allowFullScreen />
+                ) : (
+                  <div className="tour-detail-map-state">지도를 불러오는 중...</div>
+                )}
               </div>
             </div>
 
