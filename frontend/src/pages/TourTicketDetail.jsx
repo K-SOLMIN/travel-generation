@@ -225,6 +225,14 @@ export default function TourTicketDetail() {
               ) : (
                 <div className="tour-review-empty">표시할 리뷰가 없습니다.</div>
               )}
+              {(tour.googleMapsUri || mapUrls?.externalUrl) && (
+                <button
+                  className="tour-review-more"
+                  onClick={() => window.open(tour.googleMapsUri || mapUrls.externalUrl, '_blank', 'noopener,noreferrer')}
+                >
+                  더 많은 리뷰 보러가기
+                </button>
+              )}
             </div>
           </aside>
         </section>
