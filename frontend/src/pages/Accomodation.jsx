@@ -18,6 +18,73 @@ const COUNTRIES_ORDER = ['일본', '태국', '프랑스', '인도네시아', '�
 
 const API_BASE = 'http://localhost:3001/api'
 
+/* ── Mock 데이터 (초기 로드용) ── */
+const MOCK_HOTELS = {
+  '일본': [
+    { id: 'jp1', name: 'The Peninsula Tokyo', location: '도쿄 · 마루노우치', rating: 5, price: 450000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=300&q=80', tag: '인기' },
+    { id: 'jp2', name: 'Park Hyatt Tokyo', location: '도쿄 · 신주쿠', rating: 5, price: 380000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=300&q=80', tag: null },
+    { id: 'jp3', name: 'Aman Tokyo', location: '도쿄 · 오테마치', rating: 5, price: 620000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=300&q=80', tag: null },
+    { id: 'jp4', name: 'Hotel Gracery Shinjuku', location: '도쿄 · 신주쿠', rating: 3, price: 120000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=300&q=80', tag: null },
+    { id: 'jp5', name: 'Dormy Inn Akihabara', location: '도쿄 · 아키하바라', rating: 3, price: 95000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=300&q=80', tag: null },
+    { id: 'jp6', name: 'The Ritz-Carlton Osaka', location: '오사카 · 우메다', rating: 5, price: 410000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1445019980597-93fa8acb246c?w=300&q=80', tag: null },
+    { id: 'jp7', name: 'Cross Hotel Osaka', location: '오사카 · 난바', rating: 4, price: 155000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=300&q=80', tag: null },
+  ],
+  '태국': [
+    { id: 'th1', name: 'Mandarin Oriental Bangkok', location: '방콕 · 차오프라야', rating: 5, price: 320000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=300&q=80', tag: '인기' },
+    { id: 'th2', name: 'The Peninsula Bangkok', location: '방콕 · 차오프라야', rating: 5, price: 280000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=300&q=80', tag: null },
+    { id: 'th3', name: 'Capella Bangkok', location: '방콕 · 차오프라야', rating: 5, price: 490000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1596436889106-be35e843f974?w=300&q=80', tag: null },
+    { id: 'th4', name: 'Centara Grand CentralWorld', location: '방콕 · 시암', rating: 4, price: 150000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=300&q=80', tag: null },
+    { id: 'th5', name: 'ibis Bangkok Sukhumvit', location: '방콕 · 수쿰빗', rating: 3, price: 75000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=300&q=80', tag: null },
+    { id: 'th6', name: 'Rosewood Bangkok', location: '방콕 · 플런칫', rating: 5, price: 420000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=300&q=80', tag: null },
+    { id: 'th7', name: 'Chatrium Hotel Riverside', location: '방콕 · 야와랏', rating: 4, price: 130000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=300&q=80', tag: null },
+  ],
+  '프랑스': [
+    { id: 'fr1', name: 'Four Seasons Hotel George V', location: '파리 · 샹젤리제', rating: 5, price: 750000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=300&q=80', tag: '인기' },
+    { id: 'fr2', name: 'Le Bristol Paris', location: '파리 · 포부르 생토노레', rating: 5, price: 680000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=300&q=80', tag: null },
+    { id: 'fr3', name: 'Hôtel Plaza Athénée', location: '파리 · 몽테뉴 거리', rating: 5, price: 820000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1445019980597-93fa8acb246c?w=300&q=80', tag: null },
+    { id: 'fr4', name: 'Hotel Lutetia', location: '파리 · 생제르맹데프레', rating: 5, price: 520000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=300&q=80', tag: null },
+    { id: 'fr5', name: 'Hôtel du Louvre', location: '파리 · 루브르', rating: 4, price: 280000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=300&q=80', tag: null },
+    { id: 'fr6', name: 'Novotel Paris Centre Tour Eiffel', location: '파리 · 에펠탑', rating: 4, price: 210000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1596436889106-be35e843f974?w=300&q=80', tag: null },
+    { id: 'fr7', name: 'ibis Paris Gare de Lyon', location: '파리 · 리옹역', rating: 3, price: 110000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=300&q=80', tag: null },
+  ],
+  '인도네시아': [
+    { id: 'id1', name: 'Four Seasons Resort Bali at Sayan', location: '발리 · 우붓', rating: 5, price: 480000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1615460549969-36fa19521a4f?w=300&q=80', tag: '인기' },
+    { id: 'id2', name: 'COMO Uma Canggu', location: '발리 · 짱구', rating: 5, price: 420000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=300&q=80', tag: null },
+    { id: 'id3', name: 'Alaya Resort Ubud', location: '발리 · 우붓', rating: 5, price: 350000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=300&q=80', tag: null },
+    { id: 'id4', name: 'W Bali - Seminyak', location: '발리 · 스미냑', rating: 5, price: 390000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1596436889106-be35e843f974?w=300&q=80', tag: null },
+    { id: 'id5', name: 'The Layar Seminyak', location: '발리 · 스미냑', rating: 4, price: 220000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=300&q=80', tag: null },
+    { id: 'id6', name: 'Aloft Bali Seminyak', location: '발리 · 스미냑', rating: 4, price: 140000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=300&q=80', tag: null },
+    { id: 'id7', name: 'Komaneka at Bisma', location: '발리 · 우붓', rating: 5, price: 560000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=300&q=80', tag: null },
+  ],
+  '싱가포르': [
+    { id: 'sg1', name: 'Marina Bay Sands', location: '싱가포르 · 마리나베이', rating: 5, price: 580000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=300&q=80', tag: '인기' },
+    { id: 'sg2', name: 'Capella Singapore', location: '싱가포르 · 센토사', rating: 5, price: 680000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=300&q=80', tag: null },
+    { id: 'sg3', name: 'The Fullerton Hotel', location: '싱가포르 · CBD', rating: 5, price: 420000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=300&q=80', tag: null },
+    { id: 'sg4', name: 'Raffles Hotel Singapore', location: '싱가포르 · 시티홀', rating: 5, price: 750000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1445019980597-93fa8acb246c?w=300&q=80', tag: null },
+    { id: 'sg5', name: 'Pan Pacific Singapore', location: '싱가포르 · 마리나', rating: 5, price: 350000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1596436889106-be35e843f974?w=300&q=80', tag: null },
+    { id: 'sg6', name: 'Hotel Indigo Singapore Katong', location: '싱가포르 · 카통', rating: 4, price: 210000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=300&q=80', tag: null },
+    { id: 'sg7', name: 'ibis Singapore on Bencoolen', location: '싱가포르 · 부기스', rating: 3, price: 120000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=300&q=80', tag: null },
+  ],
+  '미국': [
+    { id: 'us1', name: 'The Plaza Hotel', location: '뉴욕 · 센트럴파크', rating: 5, price: 650000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1490644658840-3f2e3f8c5625?w=300&q=80', tag: '인기' },
+    { id: 'us2', name: 'The St. Regis New York', location: '뉴욕 · 미드타운', rating: 5, price: 580000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=300&q=80', tag: null },
+    { id: 'us3', name: 'Four Seasons New York Downtown', location: '뉴욕 · 로어맨해튼', rating: 5, price: 720000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=300&q=80', tag: null },
+    { id: 'us4', name: 'The High Line Hotel', location: '뉴욕 · 첼시', rating: 4, price: 320000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=300&q=80', tag: null },
+    { id: 'us5', name: 'Arlo NoMad', location: '뉴욕 · 노마드', rating: 4, price: 240000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1596436889106-be35e843f974?w=300&q=80', tag: null },
+    { id: 'us6', name: 'citizenM New York Bowery', location: '뉴욕 · 로어이스트사이드', rating: 4, price: 180000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=300&q=80', tag: null },
+    { id: 'us7', name: 'Pod 51 Hotel', location: '뉴욕 · 미드타운이스트', rating: 3, price: 130000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=300&q=80', tag: null },
+  ],
+  '영국': [
+    { id: 'gb1', name: 'The Ritz London', location: '런던 · 메이페어', rating: 5, price: 780000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=300&q=80', tag: '인기' },
+    { id: 'gb2', name: "Claridge's", location: '런던 · 메이페어', rating: 5, price: 850000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=300&q=80', tag: null },
+    { id: 'gb3', name: 'The Savoy', location: '런던 · 스트랜드', rating: 5, price: 720000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=300&q=80', tag: null },
+    { id: 'gb4', name: 'The Goring', location: '런던 · 빅토리아', rating: 5, price: 580000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1445019980597-93fa8acb246c?w=300&q=80', tag: null },
+    { id: 'gb5', name: 'Ham Yard Hotel', location: '런던 · 소호', rating: 4, price: 350000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=300&q=80', tag: null },
+    { id: 'gb6', name: 'citizenM London Tower of London', location: '런던 · 타워브리지', rating: 4, price: 220000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1596436889106-be35e843f974?w=300&q=80', tag: null },
+    { id: 'gb7', name: 'ibis London Blackfriars', location: '런던 · 블랙프라이어스', rating: 3, price: 140000, currency: 'KRW', image: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=300&q=80', tag: null },
+  ],
+}
+
 function getDefaultDates() {
   const ci = new Date()
   ci.setDate(ci.getDate() + 30)
@@ -158,7 +225,7 @@ function CalendarPicker({ checkIn, checkOut, onSelect, onClose }) {
 }
 
 /* ── 국가별 숙소 섹션 ── */
-function HotelSection({ country, hotels, liked, onLike }) {
+function HotelSection({ country, hotels, loading, liked, onLike }) {
   const scrollRef = useRef(null)
   const dest = DESTINATIONS.find(d => d.key === country)
 
@@ -182,29 +249,48 @@ function HotelSection({ country, hotels, liked, onLike }) {
       </div>
 
       <div className="ac-hotel-scroll" ref={scrollRef}>
-        {hotels.map(hotel => (
-          <div key={hotel.id} className="ac-hotel-card">
-            <div className="ac-hotel-img-wrap">
-              <img src={hotel.image} alt={hotel.name} className="ac-hotel-img" />
-              {hotel.tag && <span className="ac-hotel-tag">{hotel.tag}</span>}
-              <button className="ac-like-btn" onClick={e => onLike(e, hotel.id)}>
-                {liked[hotel.id] ? '❤️' : '🤍'}
-              </button>
-            </div>
-            <div className="ac-hotel-body">
-              <p className="ac-hotel-location">{hotel.location}</p>
-              <p className="ac-hotel-name">{hotel.name}</p>
-              <div className="ac-hotel-rating">
-                <span className="ac-stars">{'★'.repeat(Math.floor(hotel.rating))}</span>
-                <span className="ac-rating-num">{hotel.rating}</span>
-              </div>
-              <div className="ac-hotel-price">
-                <span className="ac-price-amt">₩{hotel.price.toLocaleString()}</span>
-                <span className="ac-price-unit">/1박</span>
+        {loading ? (
+          Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="ac-hotel-card ac-hotel-card--skeleton">
+              <div className="ac-skeleton-img" />
+              <div className="ac-hotel-body">
+                <div className="ac-skeleton-line ac-skeleton-line--short" />
+                <div className="ac-skeleton-line" />
+                <div className="ac-skeleton-line ac-skeleton-line--short" />
               </div>
             </div>
-          </div>
-        ))}
+          ))
+        ) : hotels.length === 0 ? (
+          <p className="ac-no-results">검색 결과가 없습니다.</p>
+        ) : (
+          hotels.map(hotel => (
+            <div key={hotel.id} className="ac-hotel-card">
+              <div className="ac-hotel-img-wrap">
+                {hotel.image
+                  ? <img src={hotel.image} alt={hotel.name} className="ac-hotel-img" />
+                  : <div className="ac-hotel-img ac-hotel-img--placeholder" />}
+                {hotel.tag && <span className="ac-hotel-tag">{hotel.tag}</span>}
+                <button className="ac-like-btn" onClick={e => onLike(e, hotel.id)}>
+                  {liked[hotel.id] ? '❤️' : '🤍'}
+                </button>
+              </div>
+              <div className="ac-hotel-body">
+                <p className="ac-hotel-location">{hotel.location}</p>
+                <p className="ac-hotel-name">{hotel.name}</p>
+                {hotel.rating != null && (
+                  <div className="ac-hotel-rating">
+                    <span className="ac-stars">{'★'.repeat(Math.min(5, Math.floor(hotel.rating)))}</span>
+                    <span className="ac-rating-num">{hotel.rating}</span>
+                  </div>
+                )}
+                <div className="ac-hotel-price">
+                  <span className="ac-price-amt">{hotel.currency} {hotel.price.toLocaleString()}</span>
+                  <span className="ac-price-unit">/1박</span>
+                </div>
+              </div>
+            </div>
+          ))
+        )}
       </div>
     </div>
   )
@@ -220,10 +306,38 @@ export default function Accomodation() {
   const [selectedCountry, setSelectedCountry] = useState(null)
   const [calOpen, setCalOpen] = useState(false)
   const [liked, setLiked] = useState({})
+  const [hotelsByCountry, setHotelsByCountry] = useState({})
+  const [loadingCountries, setLoadingCountries] = useState(new Set())
 
   const toggleLike = (e, id) => { e.stopPropagation(); setLiked(p => ({ ...p, [id]: !p[id] })) }
 
-  const getHotels = (country) => POPULAR_HOTELS.filter(h => h.location.startsWith(country))
+  const fetchHotels = (ci, co, g) => {
+    const defaults = getDefaultDates()
+    const resolvedCi = ci || defaults.checkIn
+    const resolvedCo = co || defaults.checkOut
+    const targets = selectedCountry ? [selectedCountry] : COUNTRIES_ORDER
+    setLoadingCountries(new Set(targets))
+    targets.forEach(country => {
+      fetch(`${API_BASE}/stays/search`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ country, checkIn: resolvedCi, checkOut: resolvedCo, guests: g }),
+      })
+        .then(r => r.json())
+        .then(data => {
+          setHotelsByCountry(prev => ({ ...prev, [country]: Array.isArray(data) ? data : [] }))
+          setLoadingCountries(prev => { const s = new Set(prev); s.delete(country); return s })
+        })
+        .catch(() => {
+          setHotelsByCountry(prev => ({ ...prev, [country]: [] }))
+          setLoadingCountries(prev => { const s = new Set(prev); s.delete(country); return s })
+        })
+    })
+  }
+
+  useEffect(() => { setHotelsByCountry(MOCK_HOTELS) }, [])
+
+  const handleSearch = () => { fetchHotels(checkIn, checkOut, guests) }
 
   const dateLabel = (() => {
     if (!checkIn) return '날짜 선택'
@@ -286,7 +400,7 @@ export default function Accomodation() {
             </div>
           </div>
 
-          <button className="ac-search-btn">숙소 검색</button>
+          <button className="ac-search-btn" onClick={handleSearch}>숙소 검색</button>
         </div>
       </div>
 
@@ -337,12 +451,12 @@ export default function Accomodation() {
       <div className="ac-hotels-wrap">
         {COUNTRIES_ORDER
           .filter(c => !selectedCountry || c === selectedCountry)
-          .filter(c => getHotels(c).length > 0)
           .map(country => (
             <HotelSection
               key={country}
               country={country}
-              hotels={getHotels(country)}
+              hotels={hotelsByCountry[country] || []}
+              loading={loadingCountries.has(country)}
               liked={liked}
               onLike={toggleLike}
             />
