@@ -40,6 +40,9 @@ const FALLBACK_IMAGES = [
   'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=700&q=80',
 ]
 
+const DEFAULT_TOUR_QUERY = 'Osaka tourist attractions'
+const SEARCH_PLACEHOLDER = '원하는 나라나 명소를 입력해주세요!!'
+
 const SORT_OPTIONS = [
   { value: 'default', label: '기본순' },
   { value: 'rating', label: '평점순' },
@@ -67,8 +70,9 @@ function storeUnique(key, item, getId, limit = 6) {
 
 export default function TourTicket() {
   const navigate = useNavigate()
-  const [query, setQuery] = useState('Osaka tourist attractions')
+  const [query, setQuery] = useState(DEFAULT_TOUR_QUERY)
   const [input, setInput] = useState('')
+  const [hasSearched, setHasSearched] = useState(false)
   const [tours, setTours] = useState([])
   const [recentSearches, setRecentSearches] = useState(() => getStored('tour_recent_searches'))
   const [recentTours, setRecentTours] = useState(() => getStored('tour_recent_viewed'))
@@ -154,6 +158,7 @@ export default function TourTicket() {
     const next = value.trim()
     if (!next) return
     setQuery(next)
+    setHasSearched(true)
     setInput('')
     setIsSearchOpen(false)
     setRecentSearches(storeUnique('tour_recent_searches', next, v => v, 8))
@@ -183,6 +188,7 @@ export default function TourTicket() {
     if (sortBy === 'reviews') return [...filtered].sort((a, b) => Number(b.reviewCount || 0) - Number(a.reviewCount || 0))
     return filtered
   }, [filters, sortBy, tours])
+  const queryLabel = hasSearched ? query : SEARCH_PLACEHOLDER
 
   return (
     <div className="tour-page">
@@ -206,7 +212,7 @@ export default function TourTicket() {
 
         <button className="tour-search tour-search-trigger" onClick={() => setIsSearchOpen(true)}>
           <span>🔍</span>
-          <strong>{query}</strong>
+          <strong>{queryLabel}</strong>
           <em>검색</em>
         </button>
 
@@ -327,7 +333,7 @@ export default function TourTicket() {
             <section>
               <div className="tour-section-head">
                 <h2>추천 명소</h2>
-                <span>{query} · {visibleTours.length}개</span>
+                <span>{hasSearched ? query : '기본 추천'} · {visibleTours.length}개</span>
               </div>
 
               {loading ? (
