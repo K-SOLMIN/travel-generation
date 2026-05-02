@@ -135,6 +135,30 @@ router.get('/tours/search', async (req, res, next) => {
   }
 });
 
+router.get('/tours/photo', async (req, res, next) => {
+  try {
+    const key = requireGoogleKey();
+    const name = String(req.query.name || '').trim();
+    if (!name.startsWith('places/')) {
+      const err = new Error('사진 리소스 이름이 필요합니다.');
+      err.status = 400;
+      throw err;
+    }
+
+    const url = `https://places.googleapis.com/v1/${encodeURI(name)}/media?maxWidthPx=800&skipHttpRedirect=true&key=${encodeURIComponent(key)}`;
+    const response = await fetch(url);
+    if (!response.ok) {
+      const text = await response.text();
+      throw new Error(`Google Place Photo ${response.status}: ${text}`);
+    }
+
+    const json = await response.json();
+    res.redirect(json.photoUri);
+  } catch (err) {
+    next(err);
+  }
+});
+
 /**
  * @swagger
  * /api/tours/{placeId}:
@@ -191,30 +215,6 @@ router.get('/tours/:placeId', async (req, res, next) => {
 
     const place = await response.json();
     res.json(normalizePlace(place));
-  } catch (err) {
-    next(err);
-  }
-});
-
-router.get('/tours/photo', async (req, res, next) => {
-  try {
-    const key = requireGoogleKey();
-    const name = String(req.query.name || '').trim();
-    if (!name.startsWith('places/')) {
-      const err = new Error('사진 리소스 이름이 필요합니다.');
-      err.status = 400;
-      throw err;
-    }
-
-    const url = `https://places.googleapis.com/v1/${encodeURI(name)}/media?maxWidthPx=800&skipHttpRedirect=true&key=${encodeURIComponent(key)}`;
-    const response = await fetch(url);
-    if (!response.ok) {
-      const text = await response.text();
-      throw new Error(`Google Place Photo ${response.status}: ${text}`);
-    }
-
-    const json = await response.json();
-    res.redirect(json.photoUri);
   } catch (err) {
     next(err);
   }
