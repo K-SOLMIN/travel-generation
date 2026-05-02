@@ -11,6 +11,7 @@ const orderRoutes = require('./routes/orderRoutes');
 const seatRoutes = require('./routes/seatRoutes');
 const popularRoutes = require('./routes/popularRoutes');
 const esimRoutes = require('./routes/esimRoutes');
+const accomodationRoutes = require('./routes/accomodationRoutes');
 
 const app = express();
 app.use(cors());
@@ -24,6 +25,7 @@ app.use('/api', orderRoutes);
 app.use('/api', seatRoutes);
 app.use('/api', popularRoutes);
 app.use('/api', esimRoutes);
+app.use('/api', accomodationRoutes);
 
 app.use(errorHandler);
 

@@ -2255,11 +2255,14 @@
   background: #333;
 }
 
+
 /* ===== ACCOMMODATION PAGE (ac-*) ===== */
 .ac-page {
   min-height: 100vh;
   background: #f7f8fa;
   padding-bottom: 72px;
+  margin-left: 220px;
+  margin-right: 220px;
 }
 .ac-back-btn {
   font-size: 26px;
@@ -2271,69 +2274,119 @@
   line-height: 1;
   flex-shrink: 0;
 }
+
+/* ── 검색 섹션 ── */
 .ac-search-section {
   background: #fff;
-  padding: 16px 20px;
+  padding: 12px 14px;
   border-bottom: 1px solid #ebebeb;
+}
+.ac-search-inner {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-}
-.ac-search-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 7px;
 }
 .ac-search-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   background: #f5f5f5;
   border: 1.5px solid #e8e8e8;
-  border-radius: 8px;
-  padding: 10px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+  border-radius: 10px;
+  padding: 10px 13px;
   transition: border-color 0.15s, background 0.15s;
+  text-align: left;
+  cursor: default;
 }
 .ac-search-field:focus-within {
   border-color: var(--primary);
   background: #fff;
 }
-.ac-field-dest {
-  grid-column: 1 / -1;
+.ac-field-date {
+  flex: 1;
+  cursor: pointer;
+  background: #f5f5f5;
+  border: 1.5px solid #e8e8e8;
+  border-radius: 0;
+  border-right: none;
+  border-radius: 0;
 }
-.ac-field-guests {
-  grid-column: 1 / -1;
+.ac-field-date:hover {
+  border-color: var(--primary);
+  background: #f0f5ff;
+}
+.ac-field-full { width: 100%; }
+.ac-search-row2 {
+  display: flex;
+  align-items: stretch;
+  background: #f5f5f5;
+  border: 1.5px solid #e8e8e8;
+  border-radius: 10px;
+  overflow: hidden;
+  transition: border-color 0.15s;
+}
+.ac-search-row2:focus-within { border-color: var(--primary); }
+.ac-search-row2 .ac-search-field,
+.ac-search-row2 .ac-field-date {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  flex: 1;
+}
+.ac-search-row2 .ac-search-field:hover,
+.ac-search-row2 .ac-field-date:hover { background: #eff6ff; }
+.ac-search-divider {
+  width: 1px;
+  background: #ddd;
+  margin: 8px 0;
+  flex-shrink: 0;
+}
+.ac-field-icon { font-size: 15px; flex-shrink: 0; }
+.ac-field-texts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
 }
 .ac-field-label {
-  font-size: 11px;
-  font-weight: 600;
-  color: #888;
+  font-size: 10px;
+  font-weight: 700;
+  color: #999;
+  letter-spacing: 0.2px;
 }
+.ac-field-value {
+  font-size: 13px;
+  font-weight: 600;
+  color: #111;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ac-field-value.placeholder { color: #bbb; font-weight: 400; }
 .ac-field-input {
   border: none;
   background: transparent;
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 600;
   color: #111;
   outline: none;
   width: 100%;
 }
-.ac-field-input::placeholder {
-  color: #bbb;
-  font-weight: 400;
-}
+.ac-field-input::placeholder { color: #bbb; font-weight: 400; }
 .ac-guests-ctrl {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 8px;
+  flex-shrink: 0;
 }
 .ac-guest-btn {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  border: 1.5px solid #ddd;
+  border: 1.5px solid #d0d0d0;
   background: #fff;
-  font-size: 16px;
+  font-size: 15px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2341,55 +2394,360 @@
   line-height: 1;
   transition: border-color 0.15s, color 0.15s;
 }
-.ac-guest-btn:hover {
-  border-color: var(--primary);
-  color: var(--primary);
-}
+.ac-guest-btn:hover { border-color: var(--primary); color: var(--primary); }
 .ac-guests-num {
   font-size: 14px;
   font-weight: 700;
   color: #111;
-  min-width: 28px;
+  min-width: 16px;
   text-align: center;
 }
 .ac-search-btn {
   width: 100%;
-  padding: 14px;
+  padding: 13px;
   background: var(--primary);
   color: #fff;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
   transition: background 0.15s;
 }
-.ac-search-btn:hover {
-  background: var(--primary-hover);
+.ac-search-btn:hover { background: var(--primary-hover); }
+
+/* ── 달력 팝업 ── */
+.ac-cal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 300;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
 }
-.ac-hotels-section {
-  padding: 24px 20px;
-}
-.ac-hotels-subtitle {
-  font-size: 13px;
-  color: #888;
-  margin: -8px 0 18px;
-}
-.ac-hotels-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
-}
-.ac-hotel-card {
+.ac-cal-panel {
   background: #fff;
+  border-radius: 20px 20px 0 0;
+  width: 100%;
+  max-width: 480px;
+  padding: 0 0 24px;
+  box-shadow: 0 -4px 30px rgba(0,0,0,0.15);
+}
+.ac-cal-tabs {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid #ebebeb;
+}
+.ac-cal-tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 12px 14px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.ac-cal-tab.active { border-bottom-color: var(--primary); }
+.ac-cal-tab-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #999;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.ac-cal-tab-date {
+  font-size: 15px;
+  font-weight: 700;
+  color: #111;
+}
+.ac-cal-tab.active .ac-cal-tab-date { color: var(--primary); }
+.ac-cal-tab-sep {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  font-size: 13px;
+  color: #bbb;
+  flex-shrink: 0;
+}
+.ac-cal-nights {
+  background: #eff6ff;
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 20px;
+}
+.ac-cal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px 8px;
+}
+.ac-cal-nav-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #e0e0e0;
+  background: #fff;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #444;
+  transition: background 0.12s;
+}
+.ac-cal-nav-btn:hover { background: #f5f5f5; }
+.ac-cal-month-label {
+  font-size: 16px;
+  font-weight: 700;
+  color: #111;
+}
+.ac-cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  padding: 0 12px;
+  margin-bottom: 4px;
+}
+.ac-cal-weekdays span {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #999;
+  padding: 6px 0;
+}
+.ac-cal-weekdays span.red { color: #ef4444; }
+.ac-cal-weekdays span.blue { color: #3b82f6; }
+.ac-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  padding: 0 12px;
+  gap: 2px 0;
+}
+.ac-cal-day {
+  aspect-ratio: 1;
+  border: none;
+  background: none;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 500;
+  color: #111;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s, color 0.12s;
+  position: relative;
+}
+.ac-cal-day:hover:not(:disabled):not(.ac-cal-day--start):not(.ac-cal-day--end) {
+  background: #f0f5ff;
+}
+.ac-cal-day--past { color: #ddd; cursor: default; }
+.ac-cal-day--start,
+.ac-cal-day--end {
+  background: var(--primary) !important;
+  color: #fff !important;
+  font-weight: 700;
+  border-radius: 50%;
+}
+.ac-cal-day--range {
+  background: #dbeafe;
+  border-radius: 0;
+  color: #1e40af;
+}
+.ac-cal-footer {
+  display: flex;
+  gap: 10px;
+  padding: 16px 16px 0;
+}
+.ac-cal-reset {
+  flex: 1;
+  padding: 12px;
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  color: #666;
+  cursor: pointer;
+}
+.ac-cal-confirm {
+  flex: 2;
+  padding: 12px;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.ac-cal-confirm:disabled { background: #d1d5db; cursor: not-allowed; }
+.ac-cal-confirm:not(:disabled):hover { background: var(--primary-hover); }
+
+/* ── 여행지 사진 카드 ── */
+.ac-dest-section {
+  background: #fff;
+  padding: 20px 0 20px 14px;
+  border-bottom: 1px solid #ebebeb;
+}
+.ac-dest-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #111;
+  margin: 0 0 14px;
+  padding-right: 14px;
+}
+.ac-dest-scroll {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-right: 14px;
+  padding-bottom: 4px;
+}
+.ac-dest-scroll::-webkit-scrollbar { display: none; }
+.ac-dest-card {
+  flex-shrink: 0;
+  width: 110px;
+  height: 148px;
+  border-radius: 14px;
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+  border: 2.5px solid transparent;
+  background: none;
+  padding: 0;
+  transition: border-color 0.15s, transform 0.18s;
+}
+.ac-dest-card:hover { transform: translateY(-3px); }
+.ac-dest-card--active { border-color: var(--primary); }
+.ac-dest-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ac-dest-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.04) 30%, rgba(0,0,0,0.7) 100%);
+}
+.ac-dest-info {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  padding: 10px 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ac-dest-flag-wrap { display: flex; }
+.ac-dest-flag-img {
+  width: 22px;
+  height: 15px;
+  object-fit: cover;
+  border-radius: 3px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+.ac-dest-name { font-size: 13px; font-weight: 700; color: #fff; }
+.ac-dest-city { font-size: 11px; color: rgba(255,255,255,0.75); }
+.ac-dest-all-card {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #eff6ff, #dbeafe);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   border-radius: 12px;
-  border: 1px solid #ebebeb;
+}
+.ac-dest-card--active .ac-dest-all-card { background: linear-gradient(135deg, #dbeafe, #bfdbfe); }
+.ac-dest-all-icon { font-size: 30px; }
+.ac-dest-all-text { font-size: 13px; font-weight: 700; color: var(--primary); }
+
+/* ── 국가별 숙소 섹션 ── */
+.ac-hotels-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 8px 0 0;
+}
+.ac-hsection {
+  padding: 18px 0 16px;
+  border-bottom: 1px solid #ebebeb;
+  background: #fff;
+  margin-top: 8px;
+}
+.ac-hsection-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  margin-bottom: 12px;
+}
+.ac-hsection-title-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.ac-hsection-flag {
+  width: 20px;
+  height: 14px;
+  object-fit: cover;
+  border-radius: 2px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+}
+.ac-hsection-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #111;
+}
+.ac-arrow-group { display: flex; gap: 4px; }
+.ac-arrow-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid #ddd;
+  background: #fff;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #555;
+  transition: border-color 0.12s, color 0.12s;
+  line-height: 1;
+}
+.ac-arrow-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+/* ── 호텔 가로 스크롤 ── */
+.ac-hotel-scroll {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 14px 4px;
+  scroll-behavior: smooth;
+}
+.ac-hotel-scroll::-webkit-scrollbar { display: none; }
+
+/* ── 호텔 카드 ── */
+.ac-hotel-card {
+  flex-shrink: 0;
+  width: 140px;
+  background: #fff;
+  border-radius: 10px;
   overflow: hidden;
   cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  border: 1px solid #f0f0f0;
   transition: box-shadow 0.2s, transform 0.2s;
 }
 .ac-hotel-card:hover {
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.12);
   transform: translateY(-2px);
 }
 .ac-hotel-img-wrap {
@@ -2400,71 +2758,86 @@
   background: #e5e7eb;
 }
 .ac-hotel-img {
-  width: 100%;
-  height: 100%;
+  width: 100%; height: 100%;
   object-fit: cover;
-  transition: transform 0.35s;
+  transition: transform 0.4s;
 }
-.ac-hotel-card:hover .ac-hotel-img {
-  transform: scale(1.05);
-}
+.ac-hotel-card:hover .ac-hotel-img { transform: scale(1.06); }
 .ac-hotel-tag {
   position: absolute;
-  top: 10px;
-  left: 10px;
+  top: 6px; left: 6px;
   background: var(--primary);
   color: #fff;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
-  padding: 3px 9px;
+  padding: 2px 7px;
   border-radius: 20px;
 }
+.ac-like-btn {
+  position: absolute;
+  top: 5px; right: 6px;
+  background: none;
+  border: none;
+  font-size: 15px;
+  cursor: pointer;
+  line-height: 1;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.2));
+  transition: transform 0.15s;
+}
+.ac-like-btn:hover { transform: scale(1.2); }
 .ac-hotel-body {
-  padding: 12px 14px 14px;
+  padding: 8px 9px 10px;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
 }
 .ac-hotel-location {
-  font-size: 12px;
-  color: #888;
+  font-size: 11px;
+  color: #aaa;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .ac-hotel-name {
   font-size: 14px;
   font-weight: 700;
   color: #111;
-  line-height: 1.3;
-  word-break: keep-all;
+  line-height: 1.35;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .ac-hotel-rating {
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin-top: 2px;
+  gap: 3px;
+  margin-top: 4px;
 }
-.ac-stars {
-  color: #f59e0b;
-  font-size: 12px;
-  letter-spacing: 0.5px;
-}
-.ac-rating-num {
-  font-size: 13px;
-  font-weight: 700;
-  color: #111;
-}
-.ac-review-cnt {
-  font-size: 11px;
-  color: #aaa;
-}
+.ac-stars { color: #f59e0b; font-size: 12px; }
+.ac-rating-num { font-size: 13px; font-weight: 700; color: #111; }
+.ac-review-cnt { display: none; }
 .ac-hotel-price {
   margin-top: 5px;
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
 }
-.ac-price-amt {
-  font-size: 16px;
-  font-weight: 800;
-  color: var(--primary);
+.ac-price-amt { font-size: 14px; font-weight: 800; color: var(--primary); }
+.ac-price-unit { font-size: 11px; color: #aaa; }
+
+/* ── 빈 상태 ── */
+.ac-empty {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 56px 20px;
+  color: #aaa;
+  font-size: 14px;
+  text-align: center;
 }
-.ac-price-unit {
-  font-size: 12px;
-  color: #888;
-}
+.ac-empty-icon { font-size: 44px; }
