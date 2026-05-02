@@ -18,6 +18,7 @@ const swaggerSpec = swaggerJsdoc({
       { name: 'eSIM', description: 'eSIM 구매 및 이메일 발송' },
       { name: '숙소', description: 'Hotelbeds API 기반 숙소 검색 및 상세 조회' },
       { name: '지도', description: 'Google Maps Embed API 기반 위치 확인' },
+      { name: '투어티켓', description: 'Google Places API 기반 해외 관광명소 검색' },
     ],
     components: {
       schemas: {

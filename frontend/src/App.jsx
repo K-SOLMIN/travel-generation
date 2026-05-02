@@ -12,6 +12,7 @@ import Accomodation from './pages/Accomodation'
 import AccSearchResults from './pages/AccSearchResults'
 import AccomodationDetail from './pages/AccomodationDetail'
 import AccomodationConfirmation from './pages/AccomodationConfirmation'
+import TourTicket from './pages/TourTicket'
 import './App.css'
 
 export default function App() {
@@ -31,6 +32,7 @@ export default function App() {
           <Route path="/accomodation/results" element={<AccSearchResults />} />
           <Route path="/accomodation/confirmation/:bookingRef" element={<AccomodationConfirmation />} />
           <Route path="/accomodation/:hotelId" element={<AccomodationDetail />} />
+          <Route path="/tour-ticket" element={<TourTicket />} />
         </Routes>
       </BrowserRouter>
     </SearchProvider>

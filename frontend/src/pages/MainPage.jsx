@@ -14,7 +14,7 @@ const CATEGORIES = [
   { icon: '✈️', label: '항공권', to: '/flights' },
   { icon: '📱', label: 'eSIM', to: '/esim' },
   { icon: '🏨', label: '숙소', to: '/accomodation' },
-  { icon: '🎡', label: '투어·티켓', to: null },
+  { icon: '🎡', label: '투어·티켓', to: '/tour-ticket' },
   { icon: '🧳', label: '패키지', to: null },
   { icon: '🛡️', label: '여행보험', to: null },
 ]
