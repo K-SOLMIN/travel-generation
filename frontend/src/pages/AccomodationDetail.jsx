@@ -59,6 +59,10 @@ export default function AccomodationDetail() {
   const [email, setEmail] = useState('')
   const [booking, setBooking] = useState(false)
   const [bookingError, setBookingError] = useState('')
+  const [mapOpen, setMapOpen] = useState(false)
+  const [mapLoading, setMapLoading] = useState(false)
+  const [mapError, setMapError] = useState('')
+  const [mapUrls, setMapUrls] = useState(null)
 
   useEffect(() => {
     setLoading(true)
@@ -101,6 +105,37 @@ export default function AccomodationDetail() {
       policy: '조식 옵션',
     },
   ]
+
+  const getMapQuery = () => {
+    return [
+      hotel.name || detail?.name,
+      detail?.address,
+      hotel.location || [detail?.zone, detail?.destination].filter(Boolean).join(' · ') || destination,
+    ].filter(Boolean).join(' ')
+  }
+
+  const handleOpenMap = async () => {
+    setMapOpen(true)
+    setMapLoading(true)
+    setMapError('')
+    try {
+      const params = new URLSearchParams({ query: getMapQuery() })
+      const lat = detail?.coordinates?.latitude
+      const lng = detail?.coordinates?.longitude
+      if (lat && lng) {
+        params.set('lat', String(lat))
+        params.set('lng', String(lng))
+      }
+      const r = await fetch(`/api/maps/embed-url?${params}`)
+      const data = await r.json()
+      if (!r.ok || data.error) throw new Error(data.error || '지도를 불러오지 못했습니다.')
+      setMapUrls(data)
+    } catch (err) {
+      setMapError(err.message || '지도를 불러오지 못했습니다.')
+    } finally {
+      setMapLoading(false)
+    }
+  }
 
   const handleBooking = async () => {
     if (!guestName.trim() || !email.trim()) {
@@ -164,7 +199,10 @@ export default function AccomodationDetail() {
                   {detail?.address && <span>{detail.address}</span>}
                 </div>
               </div>
-              <button className="acc-detail-share">공유</button>
+              <div className="acc-detail-actions">
+                <button className="acc-detail-map-btn" onClick={handleOpenMap}>지도 확인</button>
+                <button className="acc-detail-share">공유</button>
+              </div>
             </section>
 
             <section className={`acc-detail-gallery acc-detail-gallery--count-${uniqueGallery.length}`}>
@@ -268,6 +306,41 @@ export default function AccomodationDetail() {
               </aside>
             </section>
           </main>
+
+          {mapOpen && (
+            <div className="acc-map-overlay" onClick={() => setMapOpen(false)}>
+              <div className="acc-map-modal" onClick={e => e.stopPropagation()}>
+                <div className="acc-map-head">
+                  <div>
+                    <strong>지도 확인</strong>
+                    <span>{hotel.name || detail?.name || '숙소 위치'}</span>
+                  </div>
+                  <button onClick={() => setMapOpen(false)}>×</button>
+                </div>
+                <div className="acc-map-body">
+                  {mapLoading ? (
+                    <div className="acc-map-state">
+                      <div className="spinner" />
+                      지도를 불러오는 중...
+                    </div>
+                  ) : mapError ? (
+                    <div className="acc-map-state">
+                      <strong>{mapError}</strong>
+                      <span>Google Maps API 키 설정 또는 숙소 위치 정보를 확인해주세요.</span>
+                    </div>
+                  ) : (
+                    mapUrls?.embedUrl && <iframe title="숙소 위치 지도" src={mapUrls.embedUrl} loading="lazy" allowFullScreen />
+                  )}
+                </div>
+                <div className="acc-map-footer">
+                  <span>{detail?.address || hotel.location || destination}</span>
+                  {mapUrls?.externalUrl && (
+                    <button onClick={() => window.open(mapUrls.externalUrl, '_blank', 'noopener,noreferrer')}>새 탭에서 보기</button>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
 
           <BottomNav />
         </>
