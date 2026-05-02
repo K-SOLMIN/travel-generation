@@ -2877,3 +2877,130 @@
   padding: 24px 16px;
   white-space: nowrap;
 }
+
+/* ── 여행지 검색 오버레이 (ac-ds-*) ── */
+.ac-ds-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 300;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 56px;
+}
+.ac-ds-panel {
+  background: #fff;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 700px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.22);
+}
+.ac-ds-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #eee;
+}
+.ac-ds-icon { font-size: 16px; color: #555; }
+.ac-ds-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 16px;
+  background: transparent;
+  color: #111;
+}
+.ac-ds-input::placeholder { color: #aaa; }
+.ac-ds-clear {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: #ddd;
+  border: none;
+  cursor: pointer;
+  font-size: 12px;
+  color: #555;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0;
+}
+.ac-ds-body {
+  overflow-y: auto;
+  flex: 1;
+  padding: 8px 0 16px;
+}
+.ac-ds-section { padding: 12px 20px 4px; }
+.ac-ds-section-hd {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.ac-ds-section-title { font-size: 14px; font-weight: 700; color: #111; }
+.ac-ds-delete-all {
+  background: none; border: none; cursor: pointer;
+  font-size: 13px; color: #777;
+}
+.ac-ds-recent-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 0;
+  background: none;
+  border: none;
+  border-bottom: 1px solid #f5f5f5;
+  cursor: pointer;
+  text-align: left;
+}
+.ac-ds-recent-icon { font-size: 14px; color: #bbb; }
+.ac-ds-recent-city { flex: 1; font-size: 15px; color: #111; font-weight: 500; }
+.ac-ds-recent-sub  { font-size: 12px; color: #aaa; }
+.ac-ds-recent-arrow { font-size: 13px; color: #bbb; }
+.ac-ds-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 4px;
+}
+.ac-ds-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid #e0e0e0;
+  border-radius: 20px;
+  background: #fff;
+  font-size: 14px;
+  color: #333;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.ac-ds-pill:hover { background: #f5f5f5; }
+.ac-ds-pill-flag { width: 18px; height: 12px; object-fit: cover; border-radius: 2px; }
+.ac-ds-results { padding: 0; }
+.ac-ds-result-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  width: 100%;
+  background: none;
+  border: none;
+  border-bottom: 1px solid #f5f5f5;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.1s;
+}
+.ac-ds-result-item:hover { background: #f9f9f9; }
+.ac-ds-result-flag { width: 26px; height: 18px; object-fit: cover; border-radius: 3px; flex-shrink: 0; }
+.ac-ds-result-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.ac-ds-result-city { font-size: 15px; color: #111; font-weight: 500; }
+.ac-ds-result-country { font-size: 13px; color: #999; }
+.ac-ds-highlight { background: none; color: var(--primary); font-weight: 700; }
+.ac-ds-result-arrow { font-size: 13px; color: #ccc; }
+.ac-ds-empty { padding: 28px 20px; color: #aaa; font-size: 14px; text-align: center; }

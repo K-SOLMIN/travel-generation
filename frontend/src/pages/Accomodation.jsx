@@ -104,6 +104,233 @@ const formatKo = (str) => {
   return `${d.getMonth() + 1}월 ${d.getDate()}일`
 }
 
+/* ── 여행지 검색 데이터 ── */
+const DEST_DATA = [
+  { city: '일본',       display: '일본',            flag: 'jp', key: '일본' },
+  { city: '도쿄',       display: '일본',            flag: 'jp', key: '일본' },
+  { city: '오사카',     display: '일본',            flag: 'jp', key: '일본' },
+  { city: '교토',       display: '일본',            flag: 'jp', key: '일본' },
+  { city: '후쿠오카',   display: '일본',            flag: 'jp', key: '일본' },
+  { city: '삿포로',     display: '일본',            flag: 'jp', key: '일본' },
+  { city: '나고야',     display: '일본',            flag: 'jp', key: '일본' },
+  { city: '요코하마',   display: '일본',            flag: 'jp', key: '일본' },
+  { city: '나라',       display: '일본',            flag: 'jp', key: '일본' },
+  { city: '고베',       display: '일본',            flag: 'jp', key: '일본' },
+  { city: '히로시마',   display: '일본',            flag: 'jp', key: '일본' },
+  { city: '신주쿠',     display: '일본, 도쿄',      flag: 'jp', key: '일본' },
+  { city: '시부야',     display: '일본, 도쿄',      flag: 'jp', key: '일본' },
+  { city: '아사쿠사',   display: '일본, 도쿄',      flag: 'jp', key: '일본' },
+  { city: '긴자',       display: '일본, 도쿄',      flag: 'jp', key: '일본' },
+  { city: '아키하바라', display: '일본, 도쿄',      flag: 'jp', key: '일본' },
+  { city: '우메다',     display: '일본, 오사카',    flag: 'jp', key: '일본' },
+  { city: '난바',       display: '일본, 오사카',    flag: 'jp', key: '일본' },
+  { city: '도톤보리',   display: '일본, 오사카',    flag: 'jp', key: '일본' },
+
+  { city: '태국',       display: '태국',            flag: 'th', key: '태국' },
+  { city: '방콕',       display: '태국',            flag: 'th', key: '태국' },
+  { city: '치앙마이',   display: '태국',            flag: 'th', key: '태국' },
+  { city: '푸켓',       display: '태국',            flag: 'th', key: '태국' },
+  { city: '파타야',     display: '태국',            flag: 'th', key: '태국' },
+  { city: '코사무이',   display: '태국',            flag: 'th', key: '태국' },
+  { city: '후아힌',     display: '태국',            flag: 'th', key: '태국' },
+  { city: '수쿰빗',     display: '태국, 방콕',      flag: 'th', key: '태국' },
+  { city: '실롬',       display: '태국, 방콕',      flag: 'th', key: '태국' },
+  { city: '카오산로드', display: '태국, 방콕',      flag: 'th', key: '태국' },
+  { city: '시암',       display: '태국, 방콕',      flag: 'th', key: '태국' },
+  { city: '파통',       display: '태국, 푸켓',      flag: 'th', key: '태국' },
+
+  { city: '프랑스',     display: '프랑스',          flag: 'fr', key: '프랑스' },
+  { city: '파리',       display: '프랑스',          flag: 'fr', key: '프랑스' },
+  { city: '니스',       display: '프랑스',          flag: 'fr', key: '프랑스' },
+  { city: '마르세유',   display: '프랑스',          flag: 'fr', key: '프랑스' },
+  { city: '리옹',       display: '프랑스',          flag: 'fr', key: '프랑스' },
+  { city: '보르도',     display: '프랑스',          flag: 'fr', key: '프랑스' },
+  { city: '스트라스부르', display: '프랑스',        flag: 'fr', key: '프랑스' },
+  { city: '몽마르트',   display: '프랑스, 파리',    flag: 'fr', key: '프랑스' },
+  { city: '샹젤리제',   display: '프랑스, 파리',    flag: 'fr', key: '프랑스' },
+  { city: '마레',       display: '프랑스, 파리',    flag: 'fr', key: '프랑스' },
+  { city: '생제르맹',   display: '프랑스, 파리',    flag: 'fr', key: '프랑스' },
+
+  { city: '인도네시아', display: '인도네시아',      flag: 'id', key: '인도네시아' },
+  { city: '발리',       display: '인도네시아',      flag: 'id', key: '인도네시아' },
+  { city: '자카르타',   display: '인도네시아',      flag: 'id', key: '인도네시아' },
+  { city: '족자카르타', display: '인도네시아',      flag: 'id', key: '인도네시아' },
+  { city: '롬복',       display: '인도네시아',      flag: 'id', key: '인도네시아' },
+  { city: '우붓',       display: '인도네시아, 발리', flag: 'id', key: '인도네시아' },
+  { city: '스미냑',     display: '인도네시아, 발리', flag: 'id', key: '인도네시아' },
+  { city: '짱구',       display: '인도네시아, 발리', flag: 'id', key: '인도네시아' },
+  { city: '쿠타',       display: '인도네시아, 발리', flag: 'id', key: '인도네시아' },
+  { city: '누사두아',   display: '인도네시아, 발리', flag: 'id', key: '인도네시아' },
+  { city: '사누르',     display: '인도네시아, 발리', flag: 'id', key: '인도네시아' },
+  { city: '짐바란',     display: '인도네시아, 발리', flag: 'id', key: '인도네시아' },
+
+  { city: '싱가포르',   display: '싱가포르',        flag: 'sg', key: '싱가포르' },
+  { city: '마리나베이', display: '싱가포르',        flag: 'sg', key: '싱가포르' },
+  { city: '센토사',     display: '싱가포르',        flag: 'sg', key: '싱가포르' },
+  { city: '오차드',     display: '싱가포르',        flag: 'sg', key: '싱가포르' },
+  { city: '부기스',     display: '싱가포르',        flag: 'sg', key: '싱가포르' },
+  { city: '차이나타운', display: '싱가포르',        flag: 'sg', key: '싱가포르' },
+  { city: '클락키',     display: '싱가포르',        flag: 'sg', key: '싱가포르' },
+
+  { city: '미국',         display: '미국',            flag: 'us', key: '미국' },
+  { city: '뉴욕',         display: '미국',            flag: 'us', key: '미국' },
+  { city: '로스앤젤레스', display: '미국',            flag: 'us', key: '미국' },
+  { city: '라스베이거스', display: '미국',            flag: 'us', key: '미국' },
+  { city: '샌프란시스코', display: '미국',            flag: 'us', key: '미국' },
+  { city: '하와이',       display: '미국',            flag: 'us', key: '미국' },
+  { city: '시카고',       display: '미국',            flag: 'us', key: '미국' },
+  { city: '마이애미',     display: '미국',            flag: 'us', key: '미국' },
+  { city: '보스턴',       display: '미국',            flag: 'us', key: '미국' },
+  { city: '시애틀',       display: '미국',            flag: 'us', key: '미국' },
+  { city: '맨해튼',       display: '미국, 뉴욕',      flag: 'us', key: '미국' },
+  { city: '브루클린',     display: '미국, 뉴욕',      flag: 'us', key: '미국' },
+  { city: '할리우드',     display: '미국, 로스앤젤레스', flag: 'us', key: '미국' },
+  { city: '산타모니카',   display: '미국, 로스앤젤레스', flag: 'us', key: '미국' },
+  { city: '와이키키',     display: '미국, 하와이',    flag: 'us', key: '미국' },
+  { city: '호놀룰루',     display: '미국, 하와이',    flag: 'us', key: '미국' },
+
+  { city: '영국',         display: '영국',            flag: 'gb', key: '영국' },
+  { city: '런던',         display: '영국',            flag: 'gb', key: '영국' },
+  { city: '에든버러',     display: '영국',            flag: 'gb', key: '영국' },
+  { city: '맨체스터',     display: '영국',            flag: 'gb', key: '영국' },
+  { city: '리버풀',       display: '영국',            flag: 'gb', key: '영국' },
+  { city: '옥스퍼드',     display: '영국',            flag: 'gb', key: '영국' },
+  { city: '캠브리지',     display: '영국',            flag: 'gb', key: '영국' },
+  { city: '소호',         display: '영국, 런던',      flag: 'gb', key: '영국' },
+  { city: '웨스트민스터', display: '영국, 런던',      flag: 'gb', key: '영국' },
+  { city: '메이페어',     display: '영국, 런던',      flag: 'gb', key: '영국' },
+  { city: '쇼디치',       display: '영국, 런던',      flag: 'gb', key: '영국' },
+  { city: '노팅힐',       display: '영국, 런던',      flag: 'gb', key: '영국' },
+  { city: '코벤트가든',   display: '영국, 런던',      flag: 'gb', key: '영국' },
+]
+
+const POPULAR_REGIONS = [
+  { city: '파리',         flag: 'fr', key: '프랑스' },
+  { city: '도쿄',         flag: 'jp', key: '일본' },
+  { city: '오사카',       flag: 'jp', key: '일본' },
+  { city: '런던',         flag: 'gb', key: '영국' },
+  { city: '뉴욕',         flag: 'us', key: '미국' },
+  { city: '방콕',         flag: 'th', key: '태국' },
+  { city: '발리',         flag: 'id', key: '인도네시아' },
+  { city: '싱가포르',     flag: 'sg', key: '싱가포르' },
+  { city: '후쿠오카',     flag: 'jp', key: '일본' },
+  { city: '로스앤젤레스', flag: 'us', key: '미국' },
+]
+
+function highlightMatch(text, query) {
+  if (!query) return text
+  const idx = text.indexOf(query)
+  if (idx === -1) return text
+  return (
+    <>
+      {text.slice(0, idx)}
+      <mark className="ac-ds-highlight">{text.slice(idx, idx + query.length)}</mark>
+      {text.slice(idx + query.length)}
+    </>
+  )
+}
+
+/* ── 여행지 검색 오버레이 ── */
+function DestinationSearch({ onSelect, onClose }) {
+  const [query, setQuery] = useState('')
+  const [recent, setRecent] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('ac_recent') || '[]') } catch { return [] }
+  })
+  const inputRef = useRef(null)
+
+  useEffect(() => { inputRef.current?.focus() }, [])
+
+  const filtered = query.trim()
+    ? DEST_DATA.filter(d => d.city.includes(query.trim()))
+    : []
+
+  const handleSelect = (item) => {
+    const next = [item, ...recent.filter(r => r.city !== item.city)].slice(0, 5)
+    localStorage.setItem('ac_recent', JSON.stringify(next))
+    setRecent(next)
+    onSelect(item)
+    onClose()
+  }
+
+  const clearRecent = () => {
+    localStorage.removeItem('ac_recent')
+    setRecent([])
+  }
+
+  return (
+    <div className="ac-ds-overlay" onClick={onClose}>
+      <div className="ac-ds-panel" onClick={e => e.stopPropagation()}>
+
+        {/* 검색 입력 */}
+        <div className="ac-ds-input-row">
+          <span className="ac-ds-icon">🔍</span>
+          <input
+            ref={inputRef}
+            className="ac-ds-input"
+            value={query}
+            onChange={e => setQuery(e.target.value)}
+            placeholder="여행지나 숙소명 검색"
+          />
+          {query && (
+            <button className="ac-ds-clear" onClick={() => setQuery('')}>✕</button>
+          )}
+        </div>
+
+        <div className="ac-ds-body">
+          {query.trim() === '' ? (
+            <>
+              {recent.length > 0 && (
+                <div className="ac-ds-section">
+                  <div className="ac-ds-section-hd">
+                    <span className="ac-ds-section-title">최근 검색</span>
+                    <button className="ac-ds-delete-all" onClick={clearRecent}>전체 삭제</button>
+                  </div>
+                  {recent.map((item, i) => (
+                    <button key={i} className="ac-ds-recent-item" onClick={() => handleSelect(item)}>
+                      <span className="ac-ds-recent-icon">🔍</span>
+                      <span className="ac-ds-recent-city">{item.city}</span>
+                      <span className="ac-ds-recent-sub">{item.display}</span>
+                      <span className="ac-ds-recent-arrow">↗</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="ac-ds-section">
+                <div className="ac-ds-section-hd">
+                  <span className="ac-ds-section-title">인기 지역</span>
+                </div>
+                <div className="ac-ds-pills">
+                  {POPULAR_REGIONS.map(p => (
+                    <button key={p.city} className="ac-ds-pill" onClick={() => handleSelect(p)}>
+                      <img src={`https://flagcdn.com/w20/${p.flag}.png`} alt="" className="ac-ds-pill-flag" />
+                      {p.city}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
+          ) : filtered.length === 0 ? (
+            <p className="ac-ds-empty">검색 결과가 없습니다.</p>
+          ) : (
+            <div className="ac-ds-results">
+              {filtered.map((item, i) => (
+                <button key={i} className="ac-ds-result-item" onClick={() => handleSelect(item)}>
+                  <img src={`https://flagcdn.com/w20/${item.flag}.png`} alt="" className="ac-ds-result-flag" />
+                  <div className="ac-ds-result-text">
+                    <span className="ac-ds-result-city">{highlightMatch(item.city, query.trim())}</span>
+                    <span className="ac-ds-result-country">{item.display}</span>
+                  </div>
+                  <span className="ac-ds-result-arrow">↗</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 /* ── 달력 컴포넌트 ── */
 function CalendarPicker({ checkIn, checkOut, onSelect, onClose }) {
   const today = new Date()
@@ -305,6 +532,7 @@ export default function Accomodation() {
   const [guests, setGuests] = useState(2)
   const [selectedCountry, setSelectedCountry] = useState(null)
   const [calOpen, setCalOpen] = useState(false)
+  const [destOpen, setDestOpen] = useState(false)
   const [liked, setLiked] = useState({})
   const [hotelsByCountry, setHotelsByCountry] = useState({})
   const [loadingCountries, setLoadingCountries] = useState(new Set())
@@ -362,19 +590,15 @@ export default function Accomodation() {
       <div className="ac-search-section">
         <div className="ac-search-inner">
           {/* 여행지 */}
-          <div className="ac-search-field ac-field-full">
+          <button className="ac-search-field ac-field-full" onClick={() => setDestOpen(true)}>
             <span className="ac-field-icon">📍</span>
             <div className="ac-field-texts">
               <span className="ac-field-label">여행지</span>
-              <input
-                className="ac-field-input"
-                type="text"
-                placeholder="도시 또는 숙소 이름"
-                value={destination}
-                onChange={e => setDestination(e.target.value)}
-              />
+              <span className={`ac-field-value${!destination ? ' placeholder' : ''}`}>
+                {destination || '여행지를 선택해주세요'}
+              </span>
             </div>
-          </div>
+          </button>
 
           {/* 날짜 + 인원 */}
           <div className="ac-search-row2">
@@ -403,6 +627,17 @@ export default function Accomodation() {
           <button className="ac-search-btn" onClick={handleSearch}>숙소 검색</button>
         </div>
       </div>
+
+      {/* ── 여행지 검색 오버레이 ── */}
+      {destOpen && (
+        <DestinationSearch
+          onSelect={(item) => {
+            setDestination(item.city)
+            setSelectedCountry(item.key)
+          }}
+          onClose={() => setDestOpen(false)}
+        />
+      )}
 
       {/* ── 달력 팝업 ── */}
       {calOpen && (
