@@ -4333,6 +4333,23 @@
   gap: 14px;
 }
 
+.tour-load-more {
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fff;
+  color: #2563eb;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.tour-load-more--end {
+  color: #9ca3af;
+  font-weight: 700;
+}
+
 .tour-card {
   min-width: 0;
   position: relative;

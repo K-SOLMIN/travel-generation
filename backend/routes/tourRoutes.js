@@ -80,9 +80,13 @@ function normalizePlace(place) {
  *         name: query
  *         schema: { type: string }
  *         example: Osaka attractions
+ *       - in: query
+ *         name: pageToken
+ *         schema: { type: string }
+ *         description: 다음 페이지 조회용 토큰입니다. 이전 응답의 nextPageToken 값을 전달합니다.
  *     responses:
  *       200:
- *         description: 관광명소 목록
+ *         description: 관광명소 목록과 다음 페이지 토큰
  *       500:
  *         $ref: '#/components/responses/Error'
  */
@@ -90,9 +94,18 @@ router.get('/tours/search', async (req, res, next) => {
   try {
     const key = requireGoogleKey();
     const query = String(req.query.query || 'Tokyo tourist attractions').trim();
+    const pageToken = String(req.query.pageToken || '').trim();
     const textQuery = /tour|attraction|landmark|museum|aquarium/i.test(query)
       ? query
       : `${query} tourist attractions`;
+
+    const body = {
+      textQuery,
+      languageCode: 'ko',
+      pageSize: 12,
+    };
+
+    if (pageToken) body.pageToken = pageToken;
 
     const response = await fetch('https://places.googleapis.com/v1/places:searchText', {
       method: 'POST',
@@ -100,6 +113,7 @@ router.get('/tours/search', async (req, res, next) => {
         'Content-Type': 'application/json',
         'X-Goog-Api-Key': key,
         'X-Goog-FieldMask': [
+          'nextPageToken',
           'places.id',
           'places.displayName',
           'places.formattedAddress',
@@ -115,11 +129,7 @@ router.get('/tours/search', async (req, res, next) => {
           'places.nationalPhoneNumber',
         ].join(','),
       },
-      body: JSON.stringify({
-        textQuery,
-        languageCode: 'ko',
-        maxResultCount: 12,
-      }),
+      body: JSON.stringify(body),
     });
 
     if (!response.ok) {
@@ -129,7 +139,7 @@ router.get('/tours/search', async (req, res, next) => {
 
     const json = await response.json();
     const tours = (json.places || []).map(normalizePlace);
-    res.json({ query, tours });
+    res.json({ query, tours, nextPageToken: json.nextPageToken || null });
   } catch (err) {
     next(err);
   }

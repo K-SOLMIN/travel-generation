@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import BottomNav from '../components/BottomNav'
 import { searchTours } from '../services/tourApi'
@@ -59,21 +59,66 @@ export default function TourTicket() {
   const [recentSearches, setRecentSearches] = useState(() => getStored('tour_recent_searches'))
   const [recentTours, setRecentTours] = useState(() => getStored('tour_recent_viewed'))
   const [loading, setLoading] = useState(true)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [nextPageToken, setNextPageToken] = useState('')
   const [error, setError] = useState('')
+  const [loadMoreError, setLoadMoreError] = useState('')
+  const loadMoreRef = useRef(null)
 
   useEffect(() => {
     setLoading(true)
+    setLoadingMore(false)
+    setNextPageToken('')
     setError('')
+    setLoadMoreError('')
     searchTours(query)
       .then(data => {
         setTours(data.tours || [])
+        setNextPageToken(data.nextPageToken || '')
         setLoading(false)
       })
       .catch(err => {
         setError(err.message || '투어 정보를 불러오지 못했습니다')
+        setNextPageToken('')
         setLoading(false)
       })
   }, [query])
+
+  const loadMoreTours = useCallback(() => {
+    if (!nextPageToken || loading || loadingMore) return
+
+    setLoadingMore(true)
+    setLoadMoreError('')
+    searchTours(query, nextPageToken)
+      .then(data => {
+        setTours(prev => {
+          const currentIds = new Set(prev.map(tour => tour.id))
+          const nextTours = (data.tours || []).filter(tour => tour.id && !currentIds.has(tour.id))
+          return [...prev, ...nextTours]
+        })
+        setNextPageToken(data.nextPageToken || '')
+      })
+      .catch(err => {
+        setLoadMoreError(err.message || '투어 정보를 더 불러오지 못했습니다')
+        setNextPageToken('')
+      })
+      .finally(() => setLoadingMore(false))
+  }, [loading, loadingMore, nextPageToken, query])
+
+  useEffect(() => {
+    const target = loadMoreRef.current
+    if (!target || !nextPageToken || loading || error) return undefined
+
+    const observer = new IntersectionObserver(
+      entries => {
+        if (entries[0]?.isIntersecting) loadMoreTours()
+      },
+      { rootMargin: '260px 0px' },
+    )
+
+    observer.observe(target)
+    return () => observer.disconnect()
+  }, [error, loadMoreTours, loading, nextPageToken])
 
   const handleSearch = (value = input) => {
     const next = value.trim()
@@ -173,22 +218,33 @@ export default function TourTicket() {
               ) : error ? (
                 <div className="tour-error">{error}</div>
               ) : (
-                <div className="tour-grid">
-                  {tours.map((tour, i) => (
-                    <button key={tour.id} className="tour-card" onClick={() => handleTourClick(tour)}>
-                      <img src={tour.photoUrl || FALLBACK_IMAGES[i % FALLBACK_IMAGES.length]} alt={tour.name} />
-                      <div className="tour-badges">
-                        <span className="tour-badge tour-badge-blue">{tour.reservationLevel}</span>
-                        <span className="tour-badge tour-badge-green">{tour.costLevel}</span>
-                      </div>
-                      <div className="tour-card-body">
-                        <strong>{tour.name}</strong>
-                        <span>{tour.address}</span>
-                        <em>{tour.rating ? `★ ${tour.rating} (${Number(tour.reviewCount || 0).toLocaleString()})` : '평점 정보 없음'}</em>
-                      </div>
-                    </button>
-                  ))}
-                </div>
+                <>
+                  <div className="tour-grid">
+                    {tours.map((tour, i) => (
+                      <button key={tour.id} className="tour-card" onClick={() => handleTourClick(tour)}>
+                        <img src={tour.photoUrl || FALLBACK_IMAGES[i % FALLBACK_IMAGES.length]} alt={tour.name} />
+                        <div className="tour-badges">
+                          <span className="tour-badge tour-badge-blue">{tour.reservationLevel}</span>
+                          <span className="tour-badge tour-badge-green">{tour.costLevel}</span>
+                        </div>
+                        <div className="tour-card-body">
+                          <strong>{tour.name}</strong>
+                          <span>{tour.address}</span>
+                          <em>{tour.rating ? `★ ${tour.rating} (${Number(tour.reviewCount || 0).toLocaleString()})` : '평점 정보 없음'}</em>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                  {nextPageToken ? (
+                    <div ref={loadMoreRef} className="tour-load-more">
+                      {loadingMore ? '명소를 더 불러오는 중...' : '아래로 스크롤하면 더 불러와요'}
+                    </div>
+                  ) : loadMoreError ? (
+                    <div className="tour-load-more tour-load-more--end">{loadMoreError}</div>
+                  ) : tours.length ? (
+                    <div className="tour-load-more tour-load-more--end">더 불러올 명소가 없습니다.</div>
+                  ) : null}
+                </>
               )}
             </section>
           </div>
