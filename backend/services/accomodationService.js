@@ -1,5 +1,6 @@
 const { BASE_URL, getHeaders } = require('../config/hotelbeds');
-const { genStayBookingRef, sendStayBookingEmail } = require('./emailService');
+const { genStayBookingRef } = require('./emailService');
+const { sendStayBookingEmail } = require('./accomodationEmailService');
 
 const COORDS = {
   /* 기존 7개국 */
